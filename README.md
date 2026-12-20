@@ -10,3 +10,5 @@ Tap the simulated map to drop a destination pin, or tap a saved waypoint. Select
 
 ### Command Center weather
 Weather uses device location only when the weather panel requests it. If location is unavailable, the optional Adel, GA preview is labeled separately. Approximate coordinates are sent directly to Open-Meteo for modeled conditions, the Iowa Environmental Mesonet for regional NEXRAD radar, and USGS for the base map. The app does not save the location. Radar and weather require internet access and are informational, not a navigation chart or marine warning system. The non-commercial prototype uses Open-Meteo's free API.
+
+Drag the weather radar to browse, use **−** for a wider regional view, and use **⌖** on the map to recenter. The blue marker and the next three hourly rain chances stay tied to the original weather location while the map pans. Radar shows recent precipitation; the separate hourly outlook is the forecast.

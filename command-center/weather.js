@@ -12,17 +12,18 @@
     humidity:"Relative humidity near the surface.",
     feels:"Apparent air temperature, factoring in wind and humidity."
   };
-  const R=6378137,width=512,height=320,scales=[300000,160000,80000,40000];
-  let location=null,zoom=1,selected="temperature",forecast=null,requestId=0,radarId=0,request=null,opened=false,loading=false;
+  const R=6378137,width=512,height=320,scales=[1200000,600000,300000,160000,80000,40000];
+  const pane=el("wxRadar");
+  let camera=null,paintedCamera=null,drag=null;
+  let location=null,zoom=3,selected="temperature",forecast=null,requestId=0,radarId=0,request=null,opened=false,loading=false;
   const formatted=(n,unit)=>Number.isFinite(n)?Math.round(n)+unit:"—";
   const hourLabel=t=>new Date(t*1000).toLocaleTimeString([], {hour:"numeric",minute:"2-digit"});
   function mercator(lat,lon){
     const r=Math.PI/180,clamped=Math.max(-85,Math.min(85,lat));
     return [R*lon*r,R*Math.log(Math.tan(Math.PI/4+clamped*r/2))];
   }
-  function urls(point,z){
-    const [x,y]=mercator(point.lat,point.lon);
-    const span=scales[z],vertical=span*height/width;
+  function urls(view){
+    const {x,y,span}=view,vertical=span*height/width;
     const box=[x-span/2,y-vertical/2,x+span/2,y+vertical/2].map(Math.round).join(",");
     const base=new URL("https://basemap.nationalmap.gov/arcgis/rest/services/USGSTopo/MapServer/export");
     base.search=new URLSearchParams({bbox:box,bboxSR:"3857",imageSR:"3857",size:width+","+height,format:"png",f:"image"});
@@ -35,33 +36,111 @@
       const image=new Image();
       const timer=setTimeout(()=>resolve(null),12000);
       image.alt=el(id).alt;
+      image.draggable=false;
       image.id=id;
       image.onload=()=>{clearTimeout(timer);resolve(image.naturalWidth===width&&image.naturalHeight===height?image:null)};
       image.onerror=()=>{clearTimeout(timer);resolve(null)};
       image.src=src;
     });
   }
-  async function renderRadar(point){
-    const id=++radarId;
-    const {base,radar}=urls(point,zoom);
+  function centeredView(point){
+    const [x,y]=mercator(point.lat,point.lon);
+    return {x,y,span:scales[zoom]};
+  }
+  function boundedView(view){
+    const edge=Math.PI*R,halfX=view.span/2,halfY=halfX*height/width;
+    return {span:view.span,x:Math.max(-edge+halfX,Math.min(edge-halfX,view.x)),
+      y:Math.max(-edge+halfY,Math.min(edge-halfY,view.y))};
+  }
+  function paintView(view){
+    if(!location||!view)return;
+    const w=pane.clientWidth||width,h=pane.clientHeight||height;
+    const vertical=view.span*height/width;
+    if(paintedCamera){
+      const dx=(paintedCamera.x-view.x)/view.span*w;
+      const dy=(view.y-paintedCamera.y)/vertical*h;
+      const ratio=paintedCamera.span/view.span;
+      for(const id of ["wxBase","wxEcho"])el(id).style.transform="translate("+dx+"px,"+dy+"px) scale("+ratio+")";
+    }
+    const [px,py]=mercator(location.lat,location.lon);
+    const pin=el("wxPin");
+    pin.style.left=(50+(px-view.x)/view.span*100)+"%";
+    pin.style.top=(50+(view.y-py)/vertical*100)+"%";
+    const scale=el("wxScale");
+    const latitude=Math.atan(Math.sinh(view.y/R));
+    const miles=Math.round(view.span*Math.cos(latitude)/1609.344);
+    scale.textContent="~"+miles+" mi across";
+    scale.hidden=false;
+  }
+  async function renderRadar(){
+    if(!camera)return;
+    const view={...camera},id=++radarId;
+    const {base,radar}=urls(view);
     el("wxOverlay").hidden=false;
     el("wxOverlay").textContent="Loading radar…";
-    ["wxBase","wxEcho","wxPin"].forEach(id=>{el(id).hidden=true});
     el("wxPlus").disabled=zoom>=scales.length-1;
     el("wxMinus").disabled=zoom<=0;
-    el("wxRadarStatus").textContent="Regional precipitation radar can lag current conditions.";
+    el("wxCenter").disabled=false;
+    if(!paintedCamera)el("wxPin").hidden=true;
+    paintView(view);
+    el("wxRadarStatus").textContent="Drag to look around. Radar shows recent rain, not a forecast.";
     const [map,echo]=await Promise.all([imageInto("wxBase",base),imageInto("wxEcho",radar)]);
     if(id!==radarId)return;
+    el("wxBase").hidden=true;el("wxEcho").hidden=true;
     if(map)el("wxBase").replaceWith(map);
     if(echo)el("wxEcho").replaceWith(echo);
+    paintedCamera=(map||echo)?view:null;
     el("wxPin").hidden=!(map||echo);
     el("wxOverlay").hidden=Boolean(map||echo);
     el("wxOverlay").textContent="Radar and map unavailable";
+    paintView(drag?.view||camera);
     if(!echo)el("wxRadarStatus").textContent="Radar unavailable. A blank map does not mean clear weather.";
     else if(!map)el("wxRadarStatus").textContent="Radar loaded, but the background map is unavailable.";
   }
+  function shiftedView(view,dx,dy){
+    const w=pane.clientWidth||width,h=pane.clientHeight||height;
+    return boundedView({span:view.span,x:view.x-dx*view.span/w,y:view.y+dy*(view.span*height/width)/h});
+  }
+  pane.addEventListener("pointerdown",e=>{
+    if(!camera||drag||e.button!==0||e.target.closest("button"))return;
+    drag={id:e.pointerId,x:e.clientX,y:e.clientY,start:{...camera},view:{...camera},moved:false};
+    pane.setPointerCapture?.(e.pointerId);
+  });
+  pane.addEventListener("pointermove",e=>{
+    if(drag?.id!==e.pointerId)return;
+    const dx=e.clientX-drag.x,dy=e.clientY-drag.y;
+    if(!drag.moved&&Math.hypot(dx,dy)<5)return;
+    drag.moved=true;
+    pane.classList.add("panning");
+    drag.view=shiftedView(drag.start,dx,dy);
+    paintView(drag.view);
+  });
+  function finishDrag(e,commit){
+    if(drag?.id!==e.pointerId)return;
+    const gesture=drag;drag=null;
+    pane.classList.remove("panning");
+    if(commit&&gesture.moved){
+      camera=gesture.view;renderRadar();
+    }else paintView(camera);
+  }
+  pane.addEventListener("pointerup",e=>finishDrag(e,true));
+  pane.addEventListener("pointercancel",e=>finishDrag(e,false));
+  pane.addEventListener("lostpointercapture",e=>finishDrag(e,false));
+  pane.addEventListener("keydown",e=>{
+    if(!camera||e.target!==pane)return;
+    const delta={ArrowLeft:[75,0],ArrowRight:[-75,0],ArrowUp:[0,75],ArrowDown:[0,-75]}[e.key];
+    if(!delta)return;
+    e.preventDefault();
+    camera=shiftedView(camera,...delta);renderRadar();
+  });
+  function zoomBy(step){
+    if(!camera)return;
+    const next=Math.max(0,Math.min(scales.length-1,zoom+step));
+    if(next===zoom)return;
+    zoom=next;camera=boundedView({...camera,span:scales[zoom]});renderRadar();
+  }
   function showDetail(){
-    const rain=forecast?.rain;
+    const rain=forecast?.rain?.[0];
     let note=descriptions[selected];
     if(selected==="rain"&&rain)note=formatted(rain.value,"%")+" chance through "+hourLabel(rain.time)+".";
     if(forecast)note+=" Model time: "+hourLabel(forecast.time)+".";
@@ -71,8 +150,17 @@
     forecast=data;
     const c=data?.current||{},degrees=c.wind_direction_10m;
     const wind=Number.isFinite(c.wind_speed_10m)?formatted(c.wind_speed_10m," mph")+(Number.isFinite(degrees)?" "+directions[Math.round(degrees/22.5)%16]:""):"—";
-    const values={temperature:formatted(c.temperature_2m,"°F"),wind,gusts:formatted(c.wind_gusts_10m," mph"),rain:formatted(data?.rain?.value,"%"),humidity:formatted(c.relative_humidity_2m,"%"),feels:formatted(c.apparent_temperature,"°F")};
+    const values={temperature:formatted(c.temperature_2m,"°F"),wind,gusts:formatted(c.wind_gusts_10m," mph"),rain:formatted(data?.rain?.[0]?.value,"%"),humidity:formatted(c.relative_humidity_2m,"%"),feels:formatted(c.apparent_temperature,"°F")};
     tiles.forEach(button=>{button.querySelector("strong").textContent=values[button.dataset.wx]});
+    const hours=el("wxHourTiles");
+    hours.replaceChildren();
+    for(let i=0;i<3;i++){
+      const hour=data?.rain?.[i],tile=document.createElement("span");
+      const label=document.createElement("small"),value=document.createElement("b");
+      label.textContent=hour?"By "+hourLabel(hour.time):"—";
+      value.textContent=formatted(hour?.value,"%");
+      tile.append(label,value);hours.append(tile);
+    }
     showDetail();
   }
   async function fetchForecast(point,id){
@@ -88,10 +176,10 @@
       const {current,hourly}=await res.json();
       const now=Date.now()/1000;
       if(!Number.isFinite(current?.time)||now-current.time>7200||current.time-now>900)throw new Error("Forecast is stale");
-      const index=hourly?.time?.findIndex(t=>t>now)??-1;
-      const value=hourly?.precipitation_probability?.[index];
+      const rain=(hourly?.time||[]).map((time,i)=>({time,value:hourly?.precipitation_probability?.[i]}))
+        .filter(hour=>hour.time>now&&hour.time<=now+10800).slice(0,3);
       if(id!==requestId)return;
-      renderForecast({current,time:current.time,rain:Number.isFinite(value)?{value,time:hourly.time[index]}:null});
+      renderForecast({current,time:current.time,rain});
       el("wxLocation").textContent=point.label+" • Model "+hourLabel(current.time);
     }catch{
       if(id!==requestId)return;
@@ -106,13 +194,17 @@
     const prev=location;
     location={lat:Number(lat.toFixed(3)),lon:Number(lon.toFixed(3)),kind,
       label:kind==="preview"?"Adel, GA preview • Not your GPS location":"Phone GPS"};
-    if(!prev||prev.kind!==kind)zoom=1;
+    if(!prev||prev.kind!==kind)zoom=3;
+    if(!prev||prev.kind!==kind||prev.lat!==location.lat||prev.lon!==location.lon){
+      drag=null;pane.classList.remove("panning");
+      camera=boundedView(centeredView(location));
+    }
     const id=++requestId;
     loading=true;
     el("wxRefresh").disabled=true;
     el("wxLocation").textContent=location.label+" • Loading conditions…";
     renderForecast(null);
-    renderRadar(location);
+    renderRadar();
     fetchForecast(location,id);
   }
   function locate(){
@@ -148,8 +240,11 @@
     if(location?.kind==="preview")setLocation(location.lat,location.lon,"preview");
     else locate();
   });
-  el("wxPlus").addEventListener("click",()=>{if(location&&zoom<scales.length-1){zoom++;renderRadar(location)}});
-  el("wxMinus").addEventListener("click",()=>{if(location&&zoom>0){zoom--;renderRadar(location)}});
+  el("wxPlus").addEventListener("click",()=>zoomBy(1));
+  el("wxMinus").addEventListener("click",()=>zoomBy(-1));
+  el("wxCenter").addEventListener("click",()=>{
+    if(location){camera=boundedView(centeredView(location));renderRadar()}
+  });
   tiles.forEach(button=>button.addEventListener("click",()=>{
     selected=button.dataset.wx;
     tiles.forEach(b=>b.setAttribute("aria-pressed",String(b===button)));
