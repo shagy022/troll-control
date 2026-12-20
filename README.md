@@ -7,3 +7,6 @@ Hardware integration will remain separated from the UI. Planned path: Android/PW
 
 ### Map Go To (build 303)
 Tap the simulated map to drop a destination pin, or tap a saved waypoint. Selection never starts a run. When the pin is in range and preflight is ready, the green Go To button starts the simulated run. The default and maximum radius are 1,320 ft (¼ mile); it can be reduced in Settings. The displayed range is straight-line distance. This prototype does not check the route for shoals, land, other boats, or obstacles and does not send commands to hardware.
+
+### Command Center weather
+Weather uses device location only when the weather panel requests it. If location is unavailable, the optional Adel, GA preview is labeled separately. Approximate coordinates are sent directly to Open-Meteo for modeled conditions, the Iowa Environmental Mesonet for regional NEXRAD radar, and USGS for the base map. The app does not save the location. Radar and weather require internet access and are informational, not a navigation chart or marine warning system. The non-commercial prototype uses Open-Meteo's free API.

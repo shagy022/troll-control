@@ -1,0 +1,25 @@
+.wx-launch{background:#0a2535;cursor:pointer;white-space:nowrap;min-height:35px;letter-spacing:.06em}
+#weather.active{min-height:0;overflow:auto;overscroll-behavior:contain;background:linear-gradient(#071521,#0d202e);border:1px solid #24495f;border-radius:16px;color:#eefaff}
+.wx-page{display:grid;gap:8px;max-width:720px;margin:auto;padding:clamp(8px,2vw,16px)}
+.wx-head{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:6px}
+.wx-head h1{font-size:clamp(17px,4.8vw,29px);margin:0;text-align:center}
+.wx-page button{font:inherit;cursor:pointer;min-height:34px;border:1px solid #315d75;border-radius:9px;background:#103146;color:#ddf5ff;font-size:12px;font-weight:750;padding:5px 8px}
+.wx-page button:disabled{opacity:.46;cursor:default}
+.wx-page button:focus-visible,.wx-launch:focus-visible{outline:2px solid #65ddff;outline-offset:3px}
+.wx-location,.wx-caption,.wx-sources{margin:0;color:#b3d2e3;font-size:11px;line-height:1.35;min-height:1.35em}
+.wx-radar{aspect-ratio:512 / 320;position:relative;isolation:isolate;overflow:hidden;background:radial-gradient(#173747,#0b2230);border:1px solid #315d75;border-radius:11px}
+.wx-radar img{position:absolute;inset:0;width:100%;height:100%;object-fit:fill}
+.wx-radar img[hidden],.wx-pin[hidden],.wx-overlay[hidden]{display:none!important}
+#wxEcho{opacity:.75}
+.wx-pin{position:absolute;top:50%;left:50%;translate:-50% -50%;width:13px;height:13px;border-radius:50%;background:#2fd7ff;border:2px solid #fff;box-shadow:0 0 0 3px #07466d}
+.wx-overlay{position:absolute;top:50%;left:50%;translate:-50% -50%;background:#061523ed;padding:7px 10px;border-radius:8px;text-align:center;font-size:12px;white-space:nowrap}
+.wx-zoom{position:absolute;right:8px;bottom:8px;display:flex;gap:5px}
+.wx-zoom button{width:36px;font-size:18px;background:#092235ee}
+.wx-radar-wrap .wx-caption{margin-top:4px}
+.wx-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.wx-grid button{text-align:left;min-height:47px}
+.wx-grid small{display:block;font-size:9px;color:#b6dcec;letter-spacing:.04em}
+.wx-grid strong{display:block;font-size:clamp(12px,4vw,21px);white-space:nowrap}
+.wx-grid [aria-pressed="true"]{border-color:#64dfff;background:#164760}
+.wx-actions{display:flex;flex-wrap:wrap;gap:7px}
+.wx-sources a{color:#9ee6ff}
