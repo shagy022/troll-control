@@ -39,7 +39,7 @@
     @media(orientation:landscape){.shell{display:none!important}.troll-dock{display:none!important}.landscape-notice{display:flex!important}}
   </style>
   <link rel="stylesheet" href="weather.css?v=4">
-  <link rel="stylesheet" href="prelaunch.css?v=2">
+  <link rel="stylesheet" href="prelaunch.css?v=3">
   <style>
     .topline .metric {min-width:0}
     .topline .metric strong {white-space:nowrap}
@@ -55,7 +55,7 @@ input:not([type="range"]),textarea,[contenteditable]:not([contenteditable="false
 img{-webkit-user-drag:none}
 </style></head>
 <body><div class="landscape-notice"><div><b>↕</b>Turn the tablet upright<br><small>Pro-Line Command Center is built for portrait.</small></div></div><div class="shell">
-  <header class="top"><div class="brand">PRO-LINE <small>COMMAND CENTER</small></div><div class="pre-helm-actions"><button id="helmCheckLog" class="mode pre-log-button" type="button" aria-controls="prelaunchLog" hidden>CHECK LOG<span id="renewBadge" class="renew-badge" hidden></span></button><button id="openWeather" class="mode wx-launch" type="button" aria-controls="weather">☁ WEATHER</button></div></header>
+  <header class="top"><div class="brand">PRO-LINE <small>COMMAND CENTER</small></div><div class="pre-helm-actions"><button id="helmCheckLog" class="mode pre-log-button" type="button" aria-controls="prelaunchLog" hidden>CHECK LOG<span id="renewBadge" class="renew-badge" hidden></span></button><button id="openMaintenance" class="mode pre-log-button" type="button" aria-controls="maintenance">MAINT<span id="mtBadge" class="renew-badge" hidden></span></button><button id="openWeather" class="mode wx-launch" type="button" aria-controls="weather">☁ WEATHER</button></div></header>
   <main id="prelaunch" class="page active" aria-label="Prelaunch safety check">
     <section class="pre-panel">
       <header class="pre-head">
@@ -119,6 +119,24 @@ img{-webkit-user-drag:none}
       </form>
       <p id="renewStatus" class="pre-copy" role="status"></p>
       <p class="pre-copy">Calendar downloads must be added to your calendar. If you update a date, add the new reminder and remove any old calendar event you no longer want.</p>
+    </section>
+  </main>
+  <main id="maintenance" class="page" aria-label="Boat maintenance">
+    <section class="pre-panel">
+      <header class="pre-head"><div><small>PRO-LINE SERVICE TRACKER</small><h1>Maintenance</h1></div><button id="mtBack" type="button">Back</button></header>
+      <p class="pre-copy">For your Johnson Ocean Runner and boat. Use the service intervals and parts for your exact model. No intervals or part numbers are assumed.</p>
+      <form id="mtHoursForm" class="mt-inline">
+        <label>Current engine hours<input id="mtHours" type="number" inputmode="decimal" min="0" max="99999" step="0.1" required placeholder="Enter meter reading"></label>
+        <button type="submit">Save hours</button>
+      </form>
+      <p class="pre-copy">Enter the actual engine-hour reading. The helm’s simulated RPM is not used.</p>
+      <p id="mtStatus" class="pre-copy" role="status"></p>
+      <div id="mtList"></div>
+      <form id="mtAdd" class="mt-inline">
+        <label>Custom service item<input id="mtName" type="text" maxlength="55" required placeholder="e.g. Trailer wheel bearings"></label>
+        <button type="submit">Add item</button>
+      </form>
+      <p class="pre-copy">Date reminders can be added to your calendar. Hour-based reminders update in the app when you enter the meter reading.</p>
     </section>
   </main>
   <main id="helm" class="page">
@@ -212,5 +230,5 @@ renderAttitude();
 document.addEventListener("selectstart",e=>{if(!e.target.closest?.(editable))e.preventDefault()});
 document.addEventListener("contextmenu",e=>{if(!e.target.closest?.(editable+",a[href]"))e.preventDefault()});
 document.addEventListener("dragstart",e=>{if(!e.target.closest?.(editable))e.preventDefault()});
-})();</script><script src="prelaunch.js?v=1"></script><script src="renewals.js?v=1"></script></body></html>
+})();</script><script src="prelaunch.js?v=1"></script><script src="renewals.js?v=1"></script><script src="maintenance.js?v=1"></script></body></html>
 

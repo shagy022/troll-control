@@ -43,3 +43,26 @@
 .renew-row label{display:grid;gap:3px;font-size:10px;color:#bfe1f3}
 .renew-row input{color-scheme:dark;background:#112d40;color:#edfaff;border:1px solid #335972;border-radius:7px;padding:5px;min-height:39px;font:16px system-ui;max-width:100%}
 #renewAdd{margin-top:14px}
+
+#maintenance.active{display:block;min-height:0;height:100%;overflow:auto;overscroll-behavior:contain;border:1px solid #25465d;border-radius:15px;background:#0a1d2b;color:#eff9ff}
+.mt-inline{display:flex;flex-wrap:wrap;align-items:end;gap:6px}
+.mt-inline label,.mt-fields label{display:grid;gap:3px;color:#bfe1f3;font-size:10px;font-weight:700;min-width:0}
+.mt-inline input,.mt-fields input{min-width:0;max-width:100%;color-scheme:dark;background:#112d40;color:#edfaff;border:1px solid #335972;border-radius:7px;padding:5px;min-height:39px;font:16px system-ui}
+.mt-card{border:1px solid #31556d;border-radius:9px;margin:7px 0;background:#0f2a3b}
+.mt-card summary{padding:8px;cursor:pointer;font-size:13px;font-weight:800;line-height:1.3}
+.mt-card summary:focus-visible{outline:2px solid #78dbff;outline-offset:2px}
+.mt-card summary small{display:block;color:#a8cfe2;margin-left:14px;font-size:10px;overflow-wrap:anywhere}
+.mt-card.mt-due summary small{color:#ffc891}
+.mt-body{padding:0 8px 9px}
+.mt-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px;margin:5px 0}
+.mt-fields .mt-wide{grid-column:1 / -1}
+.mt-history{padding-left:18px;margin:6px 0;color:#bed9e9;font-size:11px;line-height:1.4}
+.mt-actions{display:flex;flex-wrap:wrap;gap:6px;margin:5px 0}
+.mt-section-title{font-size:14px;margin:14px 0 6px;color:#9bddfa}
+@media(max-width:400px){.pre-helm-actions{gap:3px}.pre-helm-actions .mode{padding-inline:5px}}
+
+/* Override the fixed, no-scroll panels used by the helm's system displays. */
+.shell > .page.active:is(#prelaunch,#prelaunchLog,#prelaunchRecord,#renewals,#maintenance){
+  min-height:0;height:100%;overflow-x:hidden;overflow-y:auto;
+  touch-action:pan-y;overscroll-behavior-y:contain;-webkit-overflow-scrolling:touch;
+}
