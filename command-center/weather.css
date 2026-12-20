@@ -7,7 +7,7 @@
 .wx-page button:disabled{opacity:.46;cursor:default}
 .wx-page button:focus-visible,.wx-launch:focus-visible{outline:2px solid #65ddff;outline-offset:3px}
 .wx-location,.wx-caption,.wx-sources{margin:0;color:#b3d2e3;font-size:11px;line-height:1.35;min-height:1.35em}
-.wx-radar{aspect-ratio:512 / 384;position:relative;isolation:isolate;overflow:hidden;background:radial-gradient(#173747,#0b2230);border:1px solid #315d75;border-radius:11px}
+.wx-radar{aspect-ratio:512 / 461;position:relative;isolation:isolate;overflow:hidden;background:radial-gradient(#173747,#0b2230);border:1px solid #315d75;border-radius:11px}
 .wx-radar img{position:absolute;inset:0;width:100%;height:100%;object-fit:fill}
 .wx-radar img[hidden],.wx-pin[hidden],.wx-overlay[hidden]{display:none!important}
 #wxEcho{opacity:.75}

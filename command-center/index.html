@@ -38,7 +38,7 @@
     }
     @media(orientation:landscape){.shell{display:none!important}.troll-dock{display:none!important}.landscape-notice{display:flex!important}}
   </style>
-  <link rel="stylesheet" href="weather.css?v=3">
+  <link rel="stylesheet" href="weather.css?v=4">
   <style>
     .topline .metric {min-width:0}
     .topline .metric strong {white-space:nowrap}
@@ -138,5 +138,5 @@ document.querySelectorAll('.trim-hold').forEach(button=>{
 window.addEventListener('pointerup',stopTrim);
 window.updateBoatAttitude=reading=>{if(Number.isFinite(reading?.roll))roll=clamp(reading.roll,-14,14);if(Number.isFinite(reading?.pitch))pitch=clamp(reading.pitch,-12,12);if(Number.isFinite(reading?.portTab))portTab=clamp(reading.portTab,0,100);if(Number.isFinite(reading?.starTab))starTab=clamp(reading.starTab,0,100);renderAttitude()};
 renderAttitude();
-</script><script src="weather.js?v=3"></script></body></html>
+</script><script src="weather.js?v=4"></script></body></html>
 
