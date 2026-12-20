@@ -1,0 +1,32 @@
+.pre-helm-actions{display:flex;align-items:center;justify-content:flex-end;gap:5px}
+.pre-log-button{min-height:35px;background:#0a2535;cursor:pointer;white-space:nowrap}
+#prelaunch.active,#prelaunchLog.active,#prelaunchRecord.active{display:block;min-height:0;height:100%;overflow:auto;overscroll-behavior:contain;border:1px solid #25465d;border-radius:15px;background:#0a1d2b;color:#eff9ff}
+.pre-panel{max-width:700px;margin:auto;padding:clamp(9px,2vw,18px)}
+.pre-head{display:flex;gap:7px;justify-content:space-between;align-items:center}
+.pre-head h1{margin:0;font-size:clamp(20px,5vw,32px);line-height:1.1}
+.pre-head small{color:#9ec2d9;font-weight:800;letter-spacing:.06em;font-size:9px}
+.pre-panel button{border:1px solid #335972;border-radius:9px;background:#112e41;color:#e8f7ff;cursor:pointer;min-height:39px;padding:6px 8px;font:750 12px/1.2 system-ui;white-space:nowrap}
+.pre-panel button:disabled{opacity:.42;cursor:default}
+.pre-panel :is(button,summary,input,select):focus-visible{outline:2px solid #78dbff;outline-offset:2px}
+.pre-copy,.pre-sources{font-size:12px;line-height:1.45;color:#a9c4d5;margin:9px 0}
+.pre-config{display:grid;gap:7px;margin:11px 0}
+.pre-config label{display:grid;gap:4px;color:#bfe1f3;font-size:11px;font-weight:750}
+.pre-config :is(select,input){max-width:100%;padding:7px;min-height:39px;background:#112d40;border:1px solid #335972;border-radius:7px;color:#edfaff;font:16px system-ui}
+.pre-group h2{font-size:14px;margin:15px 0 6px;color:#9bddfa}
+.pre-row{border-top:1px solid #2c4556;padding:8px 0;display:grid;gap:5px}
+.pre-row b{font-size:13px}.pre-row p{margin:0;color:#b0c9d8;font-size:11px;line-height:1.4}
+.pre-row .pre-meta{color:#92d9f3;font-size:9px;letter-spacing:.03em}
+.pre-statuses{display:flex;gap:5px;flex-wrap:wrap}.pre-statuses button{min-height:34px}
+.pre-statuses button[data-result="ok"][aria-pressed="true"]{background:#15553c;border-color:#67deb0}
+.pre-statuses button[data-result="issue"][aria-pressed="true"]{background:#672c26;border-color:#faad93}
+.pre-statuses button[data-result="na"][aria-pressed="true"]{background:#304b62;border-color:#b0c9e5}
+.pre-panel .pre-primary{background:#94e4ff;color:#082130;border-color:#94e4ff}
+.pre-dock{position:sticky;bottom:0;background:#0a1d2b;padding:7px 0 5px;border-top:1px solid #335972}
+.pre-dock p{font-size:12px;min-height:1.2em;margin:0 0 6px;color:#c0dbeb}
+.pre-dock>div{display:flex;justify-content:space-between;gap:7px}
+.pre-sources a{color:#9de4ff}
+#preEntries{display:grid;gap:6px;margin:10px 0}
+#preEntries button{text-align:left;white-space:normal;line-height:1.4}
+.pre-record-lines{list-style:none;margin:10px 0;padding:0}
+.pre-record-lines li{display:flex;justify-content:space-between;gap:10px;padding:7px 0;border-bottom:1px solid #25465d;font-size:13px}
+.pre-record-lines li strong{flex:none}.pre-issues{color:#ffb29b}
