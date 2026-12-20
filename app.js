@@ -30,7 +30,13 @@ const preflightChecks=[
   {id:"compass",label:"Compass / Heading",detail:"Required for heading-based autopilot modes",safety:false,pass:true}
 ];
 const MAX_GO_TO_FT=1320;
-const settings={throttleStep:10,gotoRadius:MAX_GO_TO_FT,gotoMaxThrottle:75,gotoSlowdownDistance:25,reverseSeconds:5,steerStep:10,steeringFaultTolerance:15,signalLossSeconds:5,autoSteerSeconds:5,motorHomeOffset:0,theme:"dark"};
+const SIM_MPH_PER_THROTTLE=0.048;
+const DEFAULT_MAP_TROLL_MPH=1.5;
+function normalizeMapTrollSpeed(value){
+  const v=Number(value)||DEFAULT_MAP_TROLL_MPH;
+  return Math.max(.5,Math.min(3,Math.round(v*10)/10));
+}
+const settings={throttleStep:10,gotoRadius:MAX_GO_TO_FT,mapTrollMph:DEFAULT_MAP_TROLL_MPH,gotoMaxThrottle:75,gotoSlowdownDistance:25,reverseSeconds:5,steerStep:10,steeringFaultTolerance:15,signalLossSeconds:5,autoSteerSeconds:5,motorHomeOffset:0,theme:"dark"};
 try{
   const oldSettings=JSON.parse(localStorage.getItem("trollSettings")||"{}")||{};
   Object.assign(settings,oldSettings);
@@ -38,7 +44,8 @@ try{
   if(oldSettings.gotoRadiusVersion!==2&&Number(settings.gotoRadius)===500)settings.gotoRadius=MAX_GO_TO_FT;
 }catch(_){}
 settings.gotoRadius=normalizeGoToRadius(settings.gotoRadius);
-settings.gotoRadiusVersion=2; const allowedThemes=["dark","classic","gunmetal","deepsea","nightvision","highvis"];if(!allowedThemes.includes(settings.theme))settings.theme="dark";
+settings.gotoRadiusVersion=2;
+settings.mapTrollMph=normalizeMapTrollSpeed(settings.mapTrollMph); const allowedThemes=["dark","classic","gunmetal","deepsea","nightvision","highvis"];if(!allowedThemes.includes(settings.theme))settings.theme="dark";
 if(![50,75,100].includes(Number(settings.gotoMaxThrottle)))settings.gotoMaxThrottle=75;
 function normalizeGoToRadius(value){
   return Math.max(5,Math.min(MAX_GO_TO_FT,Math.round((Number(value)||MAX_GO_TO_FT)/5)*5));
@@ -414,7 +421,7 @@ function closeWaypointDetail(){
 }
 function setAutoNavigateThrottle(v){
   v=Number(v);
-  if(![50,75,100].includes(v)||!navigating)return;
+  if(![50,75,100].includes(v)||!navigating||navMode!=="goto")return;
   settings.gotoMaxThrottle=v;
   saveSettings();
   const gm=by("gotoMaxThrottle");if(gm)gm.value=String(v);
@@ -495,7 +502,7 @@ function clearResume(){
 function updateResumeButton(){
   const b=by("resumeAuto");if(!b)return;
   if(!resumeState||resumeSeconds<=0){b.classList.add("hidden");return}
-  const label=resumeState.kind==="goto"?"GO TO":"SCOUT TROLL";
+  const label=resumeState.kind==="goto"?(resumeState.mode==="troll"?"TROLL TO PIN":"GO TO"):"SCOUT TROLL";
   b.textContent="↻ RESUME "+label+" ("+resumeSeconds+"s)";
   b.classList.remove("hidden");
 }
@@ -561,9 +568,12 @@ function render(){
     dir.className="direction";
     if(navigating){
       dir.classList.add("autopilotExit","navWaypointStatus");
-      dir.innerHTML='<span class="navMain">AUTO NAVIGATING TO WAYPOINT</span><span class="navDistance">'+Math.max(0,Math.round(navRemaining))+' ft to location</span>';
+      const title=navMode==="troll"?"TROLLING STRAIGHT TO PIN":"AUTO NAVIGATING TO WAYPOINT";
+      const speed=navMode==="troll"?" • "+navTrollMph.toFixed(1)+" mph target":"";
+      dir.innerHTML='<span class="navMain">'+title+'</span><span class="navDistance">'+Math.max(0,Math.round(navRemaining))+' ft to location'+speed+'</span>';
     }else{
-      dir.textContent=gear;
+      if(state.dir!==0||state.anchor||state.signalLost||state.steeringFault)mapTrollArrived=false;
+      dir.textContent=mapTrollArrived&&gear==="NEUTRAL"?"TROLL COMPLETE · NEUTRAL":gear;
       if(state.signalLost)dir.classList.add("noSignal");
       else if(state.zigTroll||state.cruise)dir.classList.add("autopilotExit");
       else if(state.dir>0)dir.classList.add("forwardDir");
@@ -585,7 +595,7 @@ function render(){
   }
 
   const autoThrottlePanel=by("autoThrottlePanel");
-  if(autoThrottlePanel)autoThrottlePanel.classList.toggle("hidden",!navigating);
+  if(autoThrottlePanel)autoThrottlePanel.classList.toggle("hidden",!navigating||navMode!=="goto");
   qa("[data-auto-throttle]").forEach(b=>b.classList.toggle("active",Number(b.dataset.autoThrottle)===Number(settings.gotoMaxThrottle)));
   const steeringLocked=!motorCommandsAllowed()||navigating||state.zigTroll||state.anchor||state.signalLost||state.steeringFault;
   const leftBtn=by("left"),rightBtn=by("right");
@@ -915,7 +925,7 @@ qa(".accuracyBtns button").forEach(b=>on(b,"click",()=>{state.spotAccuracy=b.dat
 on(by("exitSpotLock"),"click",stopSpotLock);
 on(by("zig"),"click",()=>state.zigTroll?cancelZigTroll():startZigTroll());
 on(by("stop"),"click",()=>{
-  if(navigating)armResume({kind:"goto",waypoint:activeWaypointName,remaining:navRemaining});
+  if(navigating)armResume({kind:"goto",waypoint:activeWaypointName,remaining:navRemaining,mode:navMode,trollMph:navTrollMph});
   else if(state.zigTroll)armResume({kind:"scout",baseHeading:zigBaseHeading,leg:zigLeg,feet:zigFeet,speed:state.speed});
   clearNavTimer();
   if(spotTimer){clearInterval(spotTimer);spotTimer=null}
@@ -942,14 +952,16 @@ let navigating=false;
 let activeWaypointName="";
 let navTimer=null;
 let navRemaining=0;
-let navApproachSpeed=null;
+let navMode="goto";
+let navTrollMph=DEFAULT_MAP_TROLL_MPH;
+let mapTrollArrived=false;
 
 function goToBlockReason(w){
-  if(navigating)return "A Go To is already underway";
+  if(navigating)return "A map run is already underway";
   if(!w||!Number.isFinite(w.distance))return "Tap the map to select a destination";
-  if(state.signalLost)return "Go To unavailable: signal lost";
-  if(state.steeringFault)return "Go To unavailable: steering fault";
-  if(!autopilotAllowed())return preflightComplete?"Go To unavailable: preflight restrictions":"Go To unavailable: checking preflight";
+  if(state.signalLost)return "Navigation unavailable: signal lost";
+  if(state.steeringFault)return "Navigation unavailable: steering fault";
+  if(!autopilotAllowed())return preflightComplete?"Navigation unavailable: preflight restrictions":"Navigation unavailable: checking preflight";
   if(w.distance<3)return "The boat is already at this spot";
   if(w.distance>settings.gotoRadius+1e-6)return "Outside the "+settings.gotoRadius.toLocaleString("en-US")+" ft Go To limit";
   return "";
@@ -964,9 +976,12 @@ function updateGoToAvailability(){
     if(go.textContent!==label)go.textContent=label;
   }
   if(w&&!navigating){
-    const note=by("goNote"),message=reason||"Tap Go To to start the simulated run";
+    const note=by("goNote"),message=reason||"Go To uses travel throttle. Troll here takes a straight pass at the selected speed.";
     if(note&&note.textContent!==message)note.textContent=message;
   }
+  const troll=by("mapTroll"),speed=by("mapTrollSpeed");
+  if(troll)troll.disabled=Boolean(reason);
+  if(speed)speed.disabled=navigating;
   const detail=by("detailGoTo"),saved=savedWaypoints.find(x=>x.id===waypointDetailId);
   if(detail)detail.disabled=!saved||Boolean(goToBlockReason(makeNavTarget(saved)));
 }
@@ -989,10 +1004,10 @@ function clearNavTimer(){
 function completeGoTo(){
   if(!navigating)return;
   clearNavTimer();
-  navApproachSpeed=null;
   autoSteerToken++;
   navigating=false;
   const arrivedName=wpData[activeWaypointName]?.name;
+  const wasTrolling=navMode==="troll";
   activeWaypointName="";
   state.speed=0;
   state.dir=0;
@@ -1000,7 +1015,13 @@ function completeGoTo(){
   const go=by("goTo");if(go){go.textContent="GO TO";go.classList.remove("navigating")}
   safeText("goNote",arrivedName?"Arrived at "+arrivedName+" • Spot Lock engaged":"Arrived • Spot Lock engaged");
   page("controlPage");
-  // Handoff the reached waypoint position to Spot Lock.
+  if(wasTrolling){
+    mapTrollArrived=true;
+    state.anchor=false;
+    render();
+    return;
+  }
+  // Go To still hands off to Spot Lock; trolling stops in neutral.
   state.anchor=true;
   state.hold=false;
   state.cruise=false;state.cruiseMph=0;
@@ -1011,11 +1032,10 @@ function completeGoTo(){
 }
 function cancelAutopilot(allowResume=false){
   if(allowResume&&navigating){
-    armResume({kind:"goto",waypoint:activeWaypointName,remaining:navRemaining});
+    armResume({kind:"goto",waypoint:activeWaypointName,remaining:navRemaining,mode:navMode,trollMph:navTrollMph});
   }
   autoSteerToken++;
   clearNavTimer();
-  navApproachSpeed=null;
   if(!navigating)return;
   navigating=false;
   activeWaypointName="";
@@ -1027,7 +1047,7 @@ function cancelAutopilot(allowResume=false){
   render();
 }
 
-function engageAutopilot(remainingOverride=null){
+function engageAutopilot(remainingOverride=null,mode="goto",trollMph=settings.mapTrollMph){
   const name=selectedWaypointKey,w=wpData[name];
   if(goToBlockReason(w))return;
   if(remainingOverride===null)clearResume();
@@ -1036,6 +1056,9 @@ function engageAutopilot(remainingOverride=null){
   motionToken++;
   state.anchor=false;state.transition=false;state.transitionTarget=0;
   navigating=true;
+  navMode=mode==="troll"?"troll":"goto";
+  navTrollMph=normalizeMapTrollSpeed(trollMph);
+  mapTrollArrived=false;
   activeWaypointName=name;
   page("controlPage");
   state.hold=false;
@@ -1048,29 +1071,26 @@ function engageAutopilot(remainingOverride=null){
   }
   const go=by("goTo"); if(go){go.textContent="NAVIGATING…";go.classList.add("navigating")}
   navRemaining=remainingOverride===null?w.distance:Math.max(3,Number(remainingOverride)||w.distance);
-  navApproachSpeed=null;
   state.dir=1;
-  state.speed=settings.gotoMaxThrottle;
-  safeText("goNote","Navigating to waypoint • arrival will engage Spot Lock");
+  const isTroll=navMode==="troll";
+  const message=isTroll?"Straight troll to pin • stops at the pin":"Navigating to waypoint • arrival will engage Spot Lock";
+  const applyRunThrottle=()=>{
+    // The prototype estimates speed from throttle; this is not GPS speed control.
+    const cruiseThrottle=isTroll?navTrollMph/SIM_MPH_PER_THROTTLE:settings.gotoMaxThrottle;
+    const slow=settings.gotoSlowdownDistance;
+    const ratio=Math.max(0,Math.min(1,(navRemaining-3)/Math.max(1,slow-3)));
+    const floor=Math.min(8,cruiseThrottle);
+    state.speed=floor+(cruiseThrottle-floor)*ratio;
+  };
+  applyRunThrottle();
+  safeText("goNote",message);
   clearNavTimer();
   navTimer=setInterval(()=>{
-    if(!navigating||state.signalLost){clearNavTimer();return}
-
-    // Smoothly ramp from Go-To max throttle down to low thrust near arrival.
-    const slow=settings.gotoSlowdownDistance;
-    if(navRemaining<=slow){
-      const span=Math.max(1,slow-3);
-      const progress=Math.max(0,Math.min(1,(navRemaining-3)/span));
-      state.speed=Math.max(8,8+(settings.gotoMaxThrottle-8)*progress);
-    }else{
-      state.speed=settings.gotoMaxThrottle;
-    }
-
-    const mph=state.speed*0.048;
-    const feetPerTick=Math.max(.15,mph*1.46667*.25);
-    navRemaining=Math.max(0,navRemaining-feetPerTick);
+    if(!navigating||state.signalLost||state.steeringFault){clearNavTimer();return}
+    applyRunThrottle();
+    const mph=state.speed*SIM_MPH_PER_THROTTLE;
+    navRemaining=Math.max(0,navRemaining-mph*1.46667*.25);
     safeText("wpDistance",Math.max(0,Math.round(navRemaining))+" ft");
-    safeText("goNote","Navigating to waypoint • arrival will engage Spot Lock");
     render();
     if(navRemaining<=3)completeGoTo();
   },250);
@@ -1100,6 +1120,20 @@ on(by("closeWp"),"click",()=>{
   }
 });
 on(by("goTo"),"click",()=>engageAutopilot());
+const mapTrollSpeedInput=by("mapTrollSpeed");
+if(mapTrollSpeedInput)mapTrollSpeedInput.value=settings.mapTrollMph.toFixed(1);
+function saveMapTrollSpeed(){
+  if(!mapTrollSpeedInput)return;
+  settings.mapTrollMph=normalizeMapTrollSpeed(mapTrollSpeedInput.value);
+  mapTrollSpeedInput.value=settings.mapTrollMph.toFixed(1);
+  saveSettings();
+}
+on(mapTrollSpeedInput,"change",saveMapTrollSpeed);
+on(by("mapTroll"),"click",()=>{
+  if(goToBlockReason(wpData[selectedWaypointKey]))return;
+  saveMapTrollSpeed();
+  engageAutopilot(null,"troll");
+});
 on(by("direction"),"click",()=>{if(state.signalLost||state.steeringFault)return;if(state.zigTroll)cancelZigTroll(true);else if(navigating)cancelAutopilot(true)});
 on(by("resumeAuto"),"click",()=>{
   if(!resumeState||resumeSeconds<=0||state.signalLost||state.steeringFault)return;
@@ -1108,7 +1142,7 @@ on(by("resumeAuto"),"click",()=>{
   if(snap.kind==="goto"){
     if(!wpData[snap.waypoint])return;
     selectedWaypointKey=snap.waypoint;
-    engageAutopilot(snap.remaining);
+    engageAutopilot(snap.remaining,snap.mode,snap.trollMph);
   }else if(snap.kind==="scout"){
     state.anchor=false;state.hold=false;state.cruise=false;state.cruiseMph=0;state.zigTroll=true;
     state.transition=false;state.transitionTarget=0;state.dir=1;
@@ -1223,7 +1257,6 @@ async function loseSignal(){
   state.signalLost=true;
   clearResume();
   clearNavTimer();
-  navApproachSpeed=null;
   autoSteerToken++;
   state.transition=false;state.transitionTarget=0;
   state.anchor=false;
