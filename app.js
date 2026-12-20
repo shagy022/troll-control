@@ -29,9 +29,20 @@ const preflightChecks=[
   {id:"gpsFix",label:"GPS Fix",detail:"Required for Spot Lock and autonomous navigation",safety:false,pass:true},
   {id:"compass",label:"Compass / Heading",detail:"Required for heading-based autopilot modes",safety:false,pass:true}
 ];
-const settings={throttleStep:10,gotoRadius:500,gotoMaxThrottle:75,gotoSlowdownDistance:25,reverseSeconds:5,steerStep:10,steeringFaultTolerance:15,signalLossSeconds:5,autoSteerSeconds:5,motorHomeOffset:0,theme:"dark"};
-try{Object.assign(settings,JSON.parse(localStorage.getItem("trollSettings")||"{}"))}catch(_){} const allowedThemes=["dark","classic","gunmetal","deepsea","nightvision","highvis"];if(!allowedThemes.includes(settings.theme))settings.theme="dark";
+const MAX_GO_TO_FT=1320;
+const settings={throttleStep:10,gotoRadius:MAX_GO_TO_FT,gotoMaxThrottle:75,gotoSlowdownDistance:25,reverseSeconds:5,steerStep:10,steeringFaultTolerance:15,signalLossSeconds:5,autoSteerSeconds:5,motorHomeOffset:0,theme:"dark"};
+try{
+  const oldSettings=JSON.parse(localStorage.getItem("trollSettings")||"{}")||{};
+  Object.assign(settings,oldSettings);
+  // Move installations on the old default to the new limit, but keep other custom radii.
+  if(oldSettings.gotoRadiusVersion!==2&&Number(settings.gotoRadius)===500)settings.gotoRadius=MAX_GO_TO_FT;
+}catch(_){}
+settings.gotoRadius=normalizeGoToRadius(settings.gotoRadius);
+settings.gotoRadiusVersion=2; const allowedThemes=["dark","classic","gunmetal","deepsea","nightvision","highvis"];if(!allowedThemes.includes(settings.theme))settings.theme="dark";
 if(![50,75,100].includes(Number(settings.gotoMaxThrottle)))settings.gotoMaxThrottle=75;
+function normalizeGoToRadius(value){
+  return Math.max(5,Math.min(MAX_GO_TO_FT,Math.round((Number(value)||MAX_GO_TO_FT)/5)*5));
+}
 function saveSettings(){try{localStorage.setItem("trollSettings",JSON.stringify(settings))}catch(_){}}
 const SIM_GPS={lat:30.12320,lng:-83.45620};
 const waypointTypes={
@@ -53,8 +64,8 @@ let waypointDraftPhotos=[];
 let waypointDetailId=null;
 let waypointFilter="all";
 let mapFilter="all";
-let mapZoomIndex=2;
-const mapZoomLevels=[2000,1000,500,250,100];
+let mapZoomIndex=0;
+const mapZoomLevels=[4000,2000,1000,500,250,100];
 try{savedWaypoints=JSON.parse(localStorage.getItem("trollWaypoints")||"[]");if(!Array.isArray(savedWaypoints))savedWaypoints=[]}catch(_){savedWaypoints=[]}
 const TAYLOR_REEF_IMPORT_KEY="trollTaylorReefsImportedV1";
 const taylorCountyReefs=[{"id":"taylor-reef-01","type":"structure","name":"Buckeye Reef Addition-03","lat":29.63649,"lng":-83.91177,"description":"Taylor County reef chart • Federal deployment","photos":[],"createdAt":"2026-10-09T12:00:00.000Z","species":"","lure":"","depth":51,"waterTemp":"","tide":""},{"id":"taylor-reef-02","type":"structure","name":"SFMA-Public Reef #9","lat":29.63859,"lng":-83.76178,"description":"Taylor County reef chart • Federal deployment","photos":[],"createdAt":"2026-10-09T12:00:00.000Z","species":"","lure":"","depth":40,"waterTemp":"","tide":""},{"id":"taylor-reef-03","type":"structure","name":"SFMA-Public Reef #15","lat":29.63874,"lng":-83.7553,"description":"Taylor County reef chart • Federal deployment","photos":[],"createdAt":"2026-10-09T12:00:00.000Z","species":"","lure":"","depth":40,"waterTemp":"","tide":""},{"id":"taylor-reef-04","type":"structure","name":"SFMA-Public Reef #8","lat":29.63879,"lng":-83.74848,"description":"Taylor County reef chart • Federal deployment","photos":[],"createdAt":"2026-10-09T12:00:00.000Z","species":"","lure":"","depth":35,"waterTemp":"","tide":""},{"id":"taylor-reef-05","type":"structure","name":"SFMA-Public Reef #7","lat":29.63981,"lng":-83.73246,"description":"Taylor County reef chart • Federal deployment","photos":[],"createdAt":"2026-10-09T12:00:00.000Z","species":"","lure":"","depth":35,"waterTemp":"","tide":""},{"id":"taylor-reef-06","type":"structure","name":"Buckeye Reef Addition-02","lat":29.63999,"lng":-83.90516,"description":"Taylor County reef chart • Federal deployment","photos":[],"createdAt":"2026-10-09T12:00:00.000Z","species":"","lure":"","depth":48,"waterTemp":"","tide":""},{"id":"taylor-reef-07","type":"structure","name":"Buckeye Reef Addition-2013-Culverts","lat":29.64067,"lng":-83.91247,"description":"Taylor County reef chart • Federal deployment","photos":[],"createdAt":"2026-10-09T12:00:00.000Z","species":"","lure":"","depth":50,"waterTemp":"","tide":""},{"id":"taylor-reef-08","type":"structure","name":"SFMA-Public Reef #4","lat":29.64178,"lng":-83.7394,"description":"Taylor County reef chart • Federal deployment","photos":[],"createdAt":"2026-10-09T12:00:00.000Z","species":"","lure":"","depth":35,"waterTemp":"","tide":""},{"id":"taylor-reef-09","type":"structure","name":"SFMA-Public Reef #4","lat":29.64189,"lng":-83.73935,"description":"Taylor County reef chart • Federal deployment","photos":[],"createdAt":"2026-10-09T12:00:00.000Z","species":"","lure":"","depth":39,"waterTemp":"","tide":""},{"id":"taylor-reef-10","type":"structure","name":"SFMA-Public Reef #12","lat":29.64234,"lng":-83.74973,"description":"Taylor County reef chart • Federal deployment","photos":[],"createdAt":"2026-10-09T12:00:00.000Z","species":"","lure":"","depth":40,"waterTemp":"","tide":""},{"id":"taylor-reef-11","type":"structure","name":"Desher Memorial Reef","lat":29.64335,"lng":-83.91325,"description":"Taylor County reef chart • Federal deployment","photos":[],"createdAt":"2026-10-09T12:00:00.000Z","species":"","lure":"","depth":50,"waterTemp":"","tide":""},{"id":"taylor-reef-12","type":"structure","name":"Buckeye Reef Addition-2013-South Patch","lat":29.64529,"lng":-83.91263,"description":"Taylor County reef chart • Federal deployment","photos":[],"createdAt":"2026-10-09T12:00:00.000Z","species":"","lure":"","depth":50,"waterTemp":"","tide":""},{"id":"taylor-reef-13","type":"structure","name":"SFMA-Public Reef #10","lat":29.64568,"lng":-83.76021,"description":"Taylor County reef chart • Federal deployment","photos":[],"createdAt":"2026-10-09T12:00:00.000Z","species":"","lure":"","depth":38,"waterTemp":"","tide":""},{"id":"taylor-reef-14","type":"structure","name":"Buckeye Reef Addition 2015","lat":29.64682,"lng":-83.90417,"description":"Taylor County reef chart • Federal deployment","photos":[],"createdAt":"2026-10-09T12:00:00.000Z","species":"","lure":"","depth":50,"waterTemp":"","tide":""},{"id":"taylor-reef-15","type":"structure","name":"SFMA-Public Reef #6","lat":29.64751,"lng":-83.74046,"description":"Taylor County reef chart • Federal deployment","photos":[],"createdAt":"2026-10-09T12:00:00.000Z","species":"","lure":"","depth":35,"waterTemp":"","tide":""},{"id":"taylor-reef-16","type":"structure","name":"Buckeye Reef Addition 2015","lat":29.64767,"lng":-83.90461,"description":"Taylor County reef chart • Federal deployment","photos":[],"createdAt":"2026-10-09T12:00:00.000Z","species":"","lure":"","depth":50,"waterTemp":"","tide":""},{"id":"taylor-reef-17","type":"structure","name":"Buckeye Reef Addition-2013-Center Patch","lat":29.64798,"lng":-83.91278,"description":"Taylor County reef chart • Federal deployment","photos":[],"createdAt":"2026-10-09T12:00:00.000Z","species":"","lure":"","depth":50,"waterTemp":"","tide":""},{"id":"taylor-reef-18","type":"structure","name":"Buckeye Reef Addition-2013-East Patch","lat":29.64804,"lng":-83.9159,"description":"Taylor County reef chart • Federal deployment","photos":[],"createdAt":"2026-10-09T12:00:00.000Z","species":"","lure":"","depth":50,"waterTemp":"","tide":""},{"id":"taylor-reef-19","type":"structure","name":"Buckeye Reef Addition-2013-West Patch","lat":29.64804,"lng":-83.9159,"description":"Taylor County reef chart • Federal deployment","photos":[],"createdAt":"2026-10-09T12:00:00.000Z","species":"","lure":"","depth":50,"waterTemp":"","tide":""},{"id":"taylor-reef-20","type":"structure","name":"Buckeye Reef Addition 2015","lat":29.64846,"lng":-83.90431,"description":"Taylor County reef chart • Federal deployment","photos":[],"createdAt":"2026-10-09T12:00:00.000Z","species":"","lure":"","depth":50,"waterTemp":"","tide":""},{"id":"taylor-reef-21","type":"structure","name":"SFMA-Public Reef #3","lat":29.64894,"lng":-83.75108,"description":"Taylor County reef chart • Federal deployment","photos":[],"createdAt":"2026-10-09T12:00:00.000Z","species":"","lure":"","depth":35,"waterTemp":"","tide":""},{"id":"taylor-reef-22","type":"structure","name":"SFMA-Public Reef #3","lat":29.64909,"lng":-83.7508,"description":"Taylor County reef chart • Federal deployment","photos":[],"createdAt":"2026-10-09T12:00:00.000Z","species":"","lure":"","depth":40,"waterTemp":"","tide":""},{"id":"taylor-reef-23","type":"structure","name":"Buckeye Reef","lat":29.65004,"lng":-83.90408,"description":"Taylor County reef chart • Federal deployment","photos":[],"createdAt":"2026-10-09T12:00:00.000Z","species":"","lure":"","depth":47,"waterTemp":"","tide":""},{"id":"taylor-reef-24","type":"structure","name":"Buckeye Reef Addition-2013-North Patch","lat":29.65023,"lng":-83.91285,"description":"Taylor County reef chart • Federal deployment","photos":[],"createdAt":"2026-10-09T12:00:00.000Z","species":"","lure":"","depth":50,"waterTemp":"","tide":""},{"id":"taylor-reef-25","type":"structure","name":"Buckeye Reef Addition-04","lat":29.65062,"lng":-83.90448,"description":"Taylor County reef chart • Federal deployment","photos":[],"createdAt":"2026-10-09T12:00:00.000Z","species":"","lure":"","depth":51,"waterTemp":"","tide":""},{"id":"taylor-reef-26","type":"structure","name":"SFMA-Public Reef #11","lat":29.65276,"lng":-83.7587,"description":"Taylor County reef chart • Federal deployment","photos":[],"createdAt":"2026-10-09T12:00:00.000Z","species":"","lure":"","depth":39,"waterTemp":"","tide":""},{"id":"taylor-reef-27","type":"structure","name":"SFMA-Public Reef #14","lat":29.65398,"lng":-83.75241,"description":"Taylor County reef chart • Federal deployment","photos":[],"createdAt":"2026-10-09T12:00:00.000Z","species":"","lure":"","depth":37,"waterTemp":"","tide":""},{"id":"taylor-reef-28","type":"structure","name":"SFMA-Public Reef #5","lat":29.65513,"lng":-83.74596,"description":"Taylor County reef chart • Federal deployment","photos":[],"createdAt":"2026-10-09T12:00:00.000Z","species":"","lure":"","depth":35,"waterTemp":"","tide":""},{"id":"taylor-reef-29","type":"structure","name":"Steinhatchee Reef","lat":29.65799,"lng":-83.62483,"description":"Taylor County reef chart • State deployment","photos":[],"createdAt":"2026-10-09T12:00:00.000Z","species":"","lure":"","depth":20,"waterTemp":"","tide":""},{"id":"taylor-reef-30","type":"structure","name":"SFMA-Public Reef #2","lat":29.65991,"lng":-83.74693,"description":"Taylor County reef chart • Federal deployment","photos":[],"createdAt":"2026-10-09T12:00:00.000Z","species":"","lure":"","depth":35,"waterTemp":"","tide":""},{"id":"taylor-reef-31","type":"structure","name":"SFMA-Public Reef #2","lat":29.65994,"lng":-83.74688,"description":"Taylor County reef chart • Federal deployment","photos":[],"createdAt":"2026-10-09T12:00:00.000Z","species":"","lure":"","depth":35,"waterTemp":"","tide":""},{"id":"taylor-reef-32","type":"structure","name":"SFMA-Public Reef #13","lat":29.66024,"lng":-83.75178,"description":"Taylor County reef chart • Federal deployment","photos":[],"createdAt":"2026-10-09T12:00:00.000Z","species":"","lure":"","depth":37,"waterTemp":"","tide":""},{"id":"taylor-reef-33","type":"structure","name":"Steinhatchee Reef","lat":29.66444,"lng":-83.62743,"description":"Taylor County reef chart • State deployment","photos":[],"createdAt":"2026-10-09T12:00:00.000Z","species":"","lure":"","depth":20,"waterTemp":"","tide":""},{"id":"taylor-reef-34","type":"structure","name":"Steinhatchee Reef","lat":29.66674,"lng":-83.6267,"description":"Taylor County reef chart • State deployment","photos":[],"createdAt":"2026-10-09T12:00:00.000Z","species":"","lure":"","depth":22,"waterTemp":"","tide":""},{"id":"taylor-reef-35","type":"structure","name":"Steinhatchee Reef","lat":29.66694,"lng":-83.62376,"description":"Taylor County reef chart • State deployment","photos":[],"createdAt":"2026-10-09T12:00:00.000Z","species":"","lure":"","depth":22,"waterTemp":"","tide":""},{"id":"taylor-reef-36","type":"structure","name":"Steinhatchee Reef","lat":29.66698,"lng":-83.62606,"description":"Taylor County reef chart • State deployment","photos":[],"createdAt":"2026-10-09T12:00:00.000Z","species":"","lure":"","depth":22,"waterTemp":"","tide":""},{"id":"taylor-reef-37","type":"structure","name":"SFMA-Public Reef #1","lat":29.66793,"lng":-83.75561,"description":"Taylor County reef chart • Federal deployment","photos":[],"createdAt":"2026-10-09T12:00:00.000Z","species":"","lure":"","depth":35,"waterTemp":"","tide":""},{"id":"taylor-reef-38","type":"structure","name":"Birdrack #3","lat":29.72396,"lng":-83.57288,"description":"Taylor County reef chart • State deployment","photos":[],"createdAt":"2026-10-09T12:00:00.000Z","species":"","lure":"","depth":5,"waterTemp":"","tide":""},{"id":"taylor-reef-39","type":"structure","name":"Andree Reef #2","lat":29.76099,"lng":-83.732,"description":"Taylor County reef chart • State deployment","photos":[],"createdAt":"2026-10-09T12:00:00.000Z","species":"","lure":"","depth":27,"waterTemp":"","tide":""},{"id":"taylor-reef-40","type":"structure","name":"Andree Reef #1","lat":29.76483,"lng":-83.72733,"description":"Taylor County reef chart • State deployment","photos":[],"createdAt":"2026-10-09T12:00:00.000Z","species":"","lure":"","depth":27,"waterTemp":"","tide":""},{"id":"taylor-reef-41","type":"structure","name":"Birdrack #2","lat":29.78459,"lng":-83.61881,"description":"Taylor County reef chart • State deployment","photos":[],"createdAt":"2026-10-09T12:00:00.000Z","species":"","lure":"","depth":5,"waterTemp":"","tide":""},{"id":"taylor-reef-42","type":"structure","name":"Birdrack #1","lat":29.83484,"lng":-83.64403,"description":"Taylor County reef chart • State deployment","photos":[],"createdAt":"2026-10-09T12:00:00.000Z","species":"","lure":"","depth":4,"waterTemp":"","tide":""}];
@@ -140,37 +151,36 @@ function positionOnSteerRing(el,angle,radius,rotate){
 
 
 function waypointCoordsText(lat=SIM_GPS.lat,lng=SIM_GPS.lng){return Number(lat).toFixed(5)+", "+Number(lng).toFixed(5)}
-function waypointMapPosition(w){
-  const range=mapZoomLevels[mapZoomIndex]||500;
-  const latFt=(Number(w.lat)-SIM_GPS.lat)*364000;
-  const lngFt=(Number(w.lng)-SIM_GPS.lng)*307000;
-  const halfRange=Math.max(50,range/2);
-  const left=50+(lngFt/halfRange)*44;
-  const top=50-(latFt/halfRange)*44;
-  return {left,top,visible:left>=4&&left<=96&&top>=5&&top<=95};
+function mapScale(map){
+  return Math.min(map.clientWidth,map.clientHeight)*.88/mapZoomLevels[mapZoomIndex];
+}
+function waypointMapPosition(w,map=q(".mapMock")){
+  if(!map||!map.clientWidth||!map.clientHeight)return {visible:false};
+  const scale=mapScale(map);
+  const left=50+(Number(w.lng)-SIM_GPS.lng)*307000*scale/map.clientWidth*100;
+  const top=50-(Number(w.lat)-SIM_GPS.lat)*364000*scale/map.clientHeight*100;
+  return {left,top,visible:left>=3&&left<=97&&top>=3&&top<=97};
+}
+function waypointFromTap(e,map){
+  const rect=map.getBoundingClientRect(),scale=mapScale(map);
+  return {lat:SIM_GPS.lat-(e.clientY-rect.top-map.clientTop-map.clientHeight/2)/scale/364000,
+          lng:SIM_GPS.lng+(e.clientX-rect.left-map.clientLeft-map.clientWidth/2)/scale/307000};
 }
 function savedWaypointDistance(w){
-  const latFt=(Number(w.lat)-SIM_GPS.lat)*364000;
-  const lngFt=(Number(w.lng)-SIM_GPS.lng)*307000;
-  return Math.round(Math.hypot(latFt,lngFt));
+  return Math.hypot((Number(w.lat)-SIM_GPS.lat)*364000,(Number(w.lng)-SIM_GPS.lng)*307000);
 }
 function savedWaypointBearing(w){
-  const dy=Number(w.lat)-SIM_GPS.lat,dx=Number(w.lng)-SIM_GPS.lng;
-  if(Math.abs(dx)+Math.abs(dy)<1e-8)return state.courseOverGround||0;
+  const dy=(Number(w.lat)-SIM_GPS.lat)*364000,dx=(Number(w.lng)-SIM_GPS.lng)*307000;
+  if(Math.hypot(dx,dy)<1e-5)return state.courseOverGround||0;
   return normalize360(Math.atan2(dx,dy)*180/Math.PI);
+}
+function makeNavTarget(w){
+  return {...w,coords:waypointCoordsText(w.lat,w.lng),distance:savedWaypointDistance(w),
+    bearing:String(Math.round(savedWaypointBearing(w))%360).padStart(3,"0")+"°"};
 }
 function syncSavedWaypointToNav(w){
   const key="saved:"+w.id;
-  wpData[key]={
-    coords:waypointCoordsText(w.lat,w.lng),
-    distance:savedWaypointDistance(w),
-    bearing:String(Math.round(savedWaypointBearing(w))).padStart(3,"0")+"°",
-    name:w.name,
-    savedId:w.id,
-    type:w.type,
-    description:w.description||"",
-    photos:w.photos||[]
-  };
+  wpData[key]=makeNavTarget({...w,savedId:w.id});
   return key;
 }
 function waypointMatchesFilter(w,filter){
@@ -203,6 +213,13 @@ function updateMapZoomUI(){
 function renderSavedMapMarkers(){
   const map=q(".mapMock");if(!map)return;
   qa(".savedMapMarker").forEach(x=>x.remove());
+  for(const key of Object.keys(wpData)){
+    if(key.startsWith("saved:")&&!savedWaypoints.some(w=>"saved:"+w.id===key))delete wpData[key];
+  }
+  if(selectedWaypointKey&&!wpData[selectedWaypointKey]&&!navigating){
+    selectedWaypointKey=null;by("waypointCard").classList.add("hidden");
+    updateGoToAvailability();
+  }
   savedWaypoints.filter(w=>waypointMatchesFilter(w,mapFilter)).forEach(w=>{
     const key=syncSavedWaypointToNav(w),t=waypointTypes[w.type]||waypointTypes.waypoint,p=waypointMapPosition(w);
     if(!p.visible)return;
@@ -211,7 +228,24 @@ function renderSavedMapMarkers(){
     b.textContent=t.icon;b.title=w.name+" • "+t.label;b.style.left=p.left+"%";b.style.top=p.top+"%";
     map.appendChild(b);
   });
+  qa(".wp").forEach(marker=>placeMapMarker(marker,wpData[marker.dataset.wp],map));
+  placeMapMarker(by("mapTargetPin"),wpData["map-pin"],map);
+  markSelectedMapTarget();
   updateMapZoomUI();
+  requestAnimationFrame(drawRoute);
+}
+function placeMapMarker(marker,target,map){
+  if(!marker)return;
+  const p=target?waypointMapPosition(target,map):{visible:false};
+  marker.hidden=!p.visible;
+  if(p.visible){marker.style.left=p.left+"%";marker.style.right="auto";marker.style.top=p.top+"%"}
+}
+function markSelectedMapTarget(){
+  qa(".mapMock [data-wp]").forEach(marker=>{
+    const selected=marker.dataset.wp===selectedWaypointKey;
+    marker.classList.toggle("selectedTarget",selected);
+    if(marker.tagName==="BUTTON")marker.setAttribute("aria-pressed",String(selected));
+  });
 }
 function renderWaypointList(){
   const list=by("waypointList"),empty=by("waypointEmpty");if(!list)return;
@@ -237,10 +271,11 @@ function renderWaypointList(){
   }).join("");
 }
 function renderSavedWaypoints(){renderWaypointList();renderSavedMapMarkers()}
-function openSavedWaypointCard(w,marker){
+function openSavedWaypointCard(w){
+  if(navigating)return;
   const key=syncSavedWaypointToNav(w),nav=wpData[key],t=waypointTypes[w.type]||waypointTypes.waypoint;
-  selectedWaypointEl=marker||q('.savedMapMarker[data-saved-id="'+w.id+'"]');
-  safeText("wpName",w.name);safeText("wpCoords",nav.coords);safeText("wpDistance",nav.distance+" ft");safeText("wpBearing",nav.bearing);
+  selectedWaypointKey=key;
+  safeText("wpName",w.name);safeText("wpCoords",nav.coords);safeText("wpDistance",Math.round(nav.distance)+" ft");safeText("wpBearing",nav.bearing);
   const card=by("waypointCard");if(card){
     let typeEl=card.querySelector(".waypointCardType");
     if(!typeEl){typeEl=document.createElement("div");typeEl.className="waypointCardType";card.insertBefore(typeEl,card.firstChild)}
@@ -258,8 +293,8 @@ function openSavedWaypointCard(w,marker){
       ((w.photos||[]).length?'<div class="waypointCardPhotos">'+w.photos.map(src=>'<img src="'+src+'" alt="">').join("")+'</div>':'');
     card.classList.remove("hidden");
   }
-  const go=by("goTo");if(go){go.disabled=nav.distance>settings.gotoRadius||!autopilotAllowed();go.textContent=navigating?"NAVIGATING…":"GO TO";go.classList.toggle("navigating",navigating)}
-  safeText("goNote",nav.distance>settings.gotoRadius?"Move within "+settings.gotoRadius+" ft to enable GO TO":"Available within "+settings.gotoRadius+" ft");
+  markSelectedMapTarget();
+  updateGoToAvailability();
 }
 function openWaypointEditor(type,id=null){
   waypointDraftType=waypointTypes[type]?type:"waypoint";
@@ -370,7 +405,7 @@ function openWaypointDetail(w){
   safeText("waypointDetailDescription",w.description||"");
   const photos=by("waypointDetailPhotos");
   if(photos)photos.innerHTML=(w.photos||[]).map((src,i)=>'<img src="'+src+'" data-detail-photo="'+i+'" alt="Waypoint photo '+(i+1)+'">').join("");
-  const go=by("detailGoTo");if(go)go.disabled=savedWaypointDistance(w)>settings.gotoRadius||!autopilotAllowed();
+  updateGoToAvailability();
   const ov=by("waypointDetailOverlay");if(ov)ov.classList.remove("hidden");
 }
 function closeWaypointDetail(){
@@ -569,8 +604,7 @@ function render(){
     el.disabled=locked;
     el.classList.toggle("motorLocked",locked);
   });
-  const goBtn=by("goTo");
-  if(goBtn&&(state.signalLost||!autopilotAllowed())){goBtn.disabled=true;goBtn.classList.add("motorLocked")}
+  updateGoToAvailability();
   const simBtn=by("simulateSignal");
   if(simBtn){
     simBtn.textContent=state.signalLost?"RESTORE SIGNAL":"SIMULATE SIGNAL LOSS";
@@ -899,17 +933,56 @@ on(by("stop"),"click",()=>{
 });
 
 const wpData={
-  "Rock Pile":{coords:"30.12345, -83.45678",distance:286,bearing:"042°"},
-  "Creek Mouth":{coords:"30.12402, -83.45531",distance:418,bearing:"071°"},
-  "Trout Hole":{coords:"30.12271, -83.45744",distance:612,bearing:"198°"}
+  "Rock Pile":makeNavTarget({name:"Rock Pile",lat:30.12345,lng:-83.45678}),
+  "Creek Mouth":makeNavTarget({name:"Creek Mouth",lat:30.12402,lng:-83.45531}),
+  "Trout Hole":makeNavTarget({name:"Trout Hole",lat:30.12271,lng:-83.45744})
 };
-let selectedWaypointEl=null;
+let selectedWaypointKey=null;
 let navigating=false;
 let activeWaypointName="";
 let navTimer=null;
 let navRemaining=0;
 let navApproachSpeed=null;
 
+function goToBlockReason(w){
+  if(navigating)return "A Go To is already underway";
+  if(!w||!Number.isFinite(w.distance))return "Tap the map to select a destination";
+  if(state.signalLost)return "Go To unavailable: signal lost";
+  if(state.steeringFault)return "Go To unavailable: steering fault";
+  if(!autopilotAllowed())return preflightComplete?"Go To unavailable: preflight restrictions":"Go To unavailable: checking preflight";
+  if(w.distance<3)return "The boat is already at this spot";
+  if(w.distance>settings.gotoRadius+1e-6)return "Outside the "+settings.gotoRadius.toLocaleString("en-US")+" ft Go To limit";
+  return "";
+}
+function updateGoToAvailability(){
+  const go=by("goTo"),w=wpData[selectedWaypointKey],reason=goToBlockReason(w);
+  if(go){
+    go.disabled=Boolean(reason);
+    go.classList.toggle("motorLocked",Boolean(state.signalLost||state.steeringFault||!autopilotAllowed()));
+    go.classList.toggle("navigating",navigating);
+    const label=navigating?"NAVIGATING…":"GO TO";
+    if(go.textContent!==label)go.textContent=label;
+  }
+  if(w&&!navigating){
+    const note=by("goNote"),message=reason||"Tap Go To to start the simulated run";
+    if(note&&note.textContent!==message)note.textContent=message;
+  }
+  const detail=by("detailGoTo"),saved=savedWaypoints.find(x=>x.id===waypointDetailId);
+  if(detail)detail.disabled=!saved||Boolean(goToBlockReason(makeNavTarget(saved)));
+}
+function showMapTarget(key,label){
+  if(navigating||!wpData[key])return;
+  selectedWaypointKey=key;
+  const w=wpData[key],card=by("waypointCard");
+  card.querySelector(".waypointCardType")?.remove();
+  card.querySelector(".savedWaypointDetail")?.remove();
+  safeText("wpName",label);safeText("wpCoords",w.coords);
+  safeText("wpDistance",Math.round(w.distance)+" ft");safeText("wpBearing",w.bearing);
+  card.classList.remove("hidden");
+  markSelectedMapTarget();
+  updateGoToAvailability();
+  card.scrollIntoView({block:"nearest"});
+}
 function clearNavTimer(){
   if(navTimer){clearInterval(navTimer);navTimer=null}
 }
@@ -919,7 +992,7 @@ function completeGoTo(){
   navApproachSpeed=null;
   autoSteerToken++;
   navigating=false;
-  const arrivedName=activeWaypointName;
+  const arrivedName=wpData[activeWaypointName]?.name;
   activeWaypointName="";
   state.speed=0;
   state.dir=0;
@@ -947,6 +1020,7 @@ function cancelAutopilot(allowResume=false){
   navigating=false;
   activeWaypointName="";
   motionToken++;
+  state.speed=0;state.dir=0;
   const route=by("routeSvg"); if(route)route.classList.remove("on");
   const go=by("goTo"); if(go){go.textContent="GO TO";go.classList.remove("navigating")}
   safeText("goNote","Auto pilot cancelled");
@@ -954,12 +1028,13 @@ function cancelAutopilot(allowResume=false){
 }
 
 function engageAutopilot(remainingOverride=null){
-  if(!autopilotAllowed()||state.signalLost||state.steeringFault||!selectedWaypointEl)return;
+  const name=selectedWaypointKey,w=wpData[name];
+  if(goToBlockReason(w))return;
   if(remainingOverride===null)clearResume();
   if(state.zigTroll)cancelZigTroll();
-  const name=selectedWaypointEl.dataset.wp;
-  const w=wpData[name];
-  if(!w||w.distance>settings.gotoRadius)return;
+  if(spotTimer){clearInterval(spotTimer);spotTimer=null}
+  motionToken++;
+  state.anchor=false;state.transition=false;state.transitionTarget=0;
   navigating=true;
   activeWaypointName=name;
   page("controlPage");
@@ -1005,28 +1080,25 @@ function engageAutopilot(remainingOverride=null){
 
 function drawRoute(){
   const svg=by("routeSvg"),line=by("routePath"),boat=q(".mapBoat"),map=q(".mapMock");
-  if(!svg||!line||!boat||!map||!selectedWaypointEl||!navigating){if(svg)svg.classList.remove("on");return}
-  const mr=map.getBoundingClientRect(),br=boat.getBoundingClientRect(),wr=selectedWaypointEl.getBoundingClientRect();
-  const x1=br.left+br.width/2-mr.left, y1=br.top+br.height/2-mr.top;
-  const x2=wr.left+wr.width/2-mr.left, y2=wr.top+wr.height/2-mr.top;
+  const target=wpData[activeWaypointName];
+  if(!svg||!line||!boat||!map||!map.clientWidth||!target||!navigating){if(svg)svg.classList.remove("on");return}
+  const p=waypointMapPosition(target,map);
+  const x1=map.clientWidth/2,y1=map.clientHeight/2;
+  const x2=map.clientWidth*p.left/100,y2=map.clientHeight*p.top/100;
   line.setAttribute("x1",x1);line.setAttribute("y1",y1);line.setAttribute("x2",x2);line.setAttribute("y2",y2);
   svg.classList.add("on");
 }
 
-qa(".wp").forEach(b=>on(b,"click",()=>{
-  selectedWaypointEl=b;
-  const w=wpData[b.dataset.wp]; if(!w)return;
-  safeText("wpName",b.dataset.wp);
-  safeText("wpCoords",w.coords);
-  safeText("wpDistance",w.distance+" ft");
-  safeText("wpBearing",w.bearing);
-  const go=by("goTo");
-  if(go){go.disabled=w.distance>settings.gotoRadius;go.textContent=navigating?"NAVIGATING…":"GO TO";go.classList.toggle("navigating",navigating)}
-  safeText("goNote",w.distance>settings.gotoRadius?"Move within "+settings.gotoRadius+" ft to enable GO TO":"Available within "+settings.gotoRadius+" ft");
-  const card=by("waypointCard"); if(card)card.classList.remove("hidden");
-  if(navigating)requestAnimationFrame(drawRoute);
-}));
-on(by("closeWp"),"click",()=>{const c=by("waypointCard");if(c)c.classList.add("hidden")});
+qa(".wp").forEach(b=>on(b,"click",()=>showMapTarget(b.dataset.wp,b.dataset.wp)));
+on(by("closeWp"),"click",()=>{
+  const c=by("waypointCard");if(c)c.classList.add("hidden");
+  if(!navigating){
+    selectedWaypointKey=null;
+    if(resumeState?.waypoint==="map-pin")clearResume();
+    delete wpData["map-pin"];
+    renderSavedMapMarkers();updateGoToAvailability();
+  }
+});
 on(by("goTo"),"click",()=>engageAutopilot());
 on(by("direction"),"click",()=>{if(state.signalLost||state.steeringFault)return;if(state.zigTroll)cancelZigTroll(true);else if(navigating)cancelAutopilot(true)});
 on(by("resumeAuto"),"click",()=>{
@@ -1034,10 +1106,8 @@ on(by("resumeAuto"),"click",()=>{
   const snap={...resumeState};
   clearResume();
   if(snap.kind==="goto"){
-    const wp=qa(".wp").find(x=>x.dataset.wp===snap.waypoint);
-    if(!wp)return;
-    selectedWaypointEl=wp;
-    page("controlPage");
+    if(!wpData[snap.waypoint])return;
+    selectedWaypointKey=snap.waypoint;
     engageAutopilot(snap.remaining);
   }else if(snap.kind==="scout"){
     state.anchor=false;state.hold=false;state.cruise=false;state.cruiseMph=0;state.zigTroll=true;
@@ -1077,9 +1147,7 @@ on(by("detailDelete"),"click",()=>{
 on(by("detailGoTo"),"click",()=>{
   const w=savedWaypoints.find(x=>x.id===waypointDetailId);if(!w)return;
   renderSavedMapMarkers();
-  const marker=q('.savedMapMarker[data-saved-id="'+w.id+'"]');
-  openSavedWaypointCard(w,marker);
-  selectedWaypointEl=marker;
+  openSavedWaypointCard(w);
   closeWaypointDetail();
   engageAutopilot();
 });
@@ -1121,9 +1189,7 @@ on(by("waypointList"),"click",e=>{
     }
     if(b.dataset.action==="goto"){
       renderSavedMapMarkers();
-      const marker=q('.savedMapMarker[data-saved-id="'+w.id+'"]');
-      openSavedWaypointCard(w,marker);
-      selectedWaypointEl=marker;
+      openSavedWaypointCard(w);
       engageAutopilot();
       return;
     }
@@ -1132,13 +1198,23 @@ on(by("waypointList"),"click",e=>{
   const w=savedWaypoints.find(x=>x.id===card.dataset.listId);if(w)openWaypointDetail(w);
 });
 on(q(".mapMock"),"click",e=>{
-  const marker=e.target.closest(".savedMapMarker");if(!marker)return;
-  const w=savedWaypoints.find(x=>x.id===marker.dataset.savedId);if(w)openSavedWaypointCard(w,marker);
+  if(navigating)return;
+  const marker=e.target.closest(".savedMapMarker");
+  if(marker){
+    const w=savedWaypoints.find(x=>x.id===marker.dataset.savedId);
+    if(w){openSavedWaypointCard(w);by("waypointCard").scrollIntoView({block:"nearest"})}
+    return;
+  }
+  if(e.target.closest("button"))return;
+  if(resumeState?.waypoint==="map-pin")clearResume();
+  wpData["map-pin"]=makeNavTarget({...waypointFromTap(e,e.currentTarget),name:"Dropped Pin"});
+  showMapTarget("map-pin","Dropped Pin");
+  placeMapMarker(by("mapTargetPin"),wpData["map-pin"],e.currentTarget);
 });
 on(by("preflightContinue"),"click",()=>{
   const ov=by("preflightOverlay");if(ov)ov.classList.add("hidden");
 });
-on(window,"resize",()=>requestAnimationFrame(drawRoute));
+on(window,"resize",()=>{if(!by("mapPage").classList.contains("hidden"))renderSavedMapMarkers()});
 
 
 async function loseSignal(){
@@ -1299,7 +1375,7 @@ qa(".unit").forEach(b=>on(b,"click",()=>{
   settings.units=b.dataset.unit==="knots"?"knots":"mph";saveSettings();syncSettingsUI();render();
 }));
 on(by("throttleStep"),"change",e=>{settings.throttleStep=Math.max(5,Math.min(20,Number(e.target.value)||10));saveSettings()});
-on(by("gotoRadius"),"change",e=>{settings.gotoRadius=Math.max(5,Math.min(1000,Number(e.target.value)||500));e.target.value=settings.gotoRadius;saveSettings()});
+on(by("gotoRadius"),"change",e=>{settings.gotoRadius=normalizeGoToRadius(e.target.value);e.target.value=settings.gotoRadius;saveSettings();updateGoToAvailability()});
 on(by("gotoMaxThrottle"),"change",e=>{const v=Number(e.target.value);settings.gotoMaxThrottle=[50,75,100].includes(v)?v:75;e.target.value=settings.gotoMaxThrottle;saveSettings()});
 on(by("gotoSlowdownDistance"),"change",e=>{settings.gotoSlowdownDistance=Math.max(10,Math.min(100,Number(e.target.value)||25));e.target.value=settings.gotoSlowdownDistance;saveSettings()});
 on(by("reverseSeconds"),"change",e=>{settings.reverseSeconds=Math.max(2,Math.min(10,Number(e.target.value)||5));e.target.value=settings.reverseSeconds;saveSettings()});
@@ -1326,7 +1402,7 @@ const settingHelp=[
   {
     match:a=>a.querySelector("#gotoRadius"),
     title:"Go-To Safety Radius",
-    text:"Maximum distance from the boat at which GO TO may be started. Allowed range: 5–1,000 ft in 5 ft steps. A smaller radius keeps autonomous runs closer to the boat; a larger radius permits farther waypoint runs."
+    text:"Maximum distance from the boat at which GO TO may be started. Allowed range: 5–1,320 ft (one quarter mile) in 5 ft steps. A smaller radius keeps autonomous runs closer to the boat; a larger radius permits farther waypoint runs."
   },
   {
     match:a=>a.querySelector("#gotoMaxThrottle"),
@@ -1419,7 +1495,7 @@ function enforceNumberRange(id,min,max,step,fallback){
     if(["e","E","+","-"].includes(e.key))e.preventDefault();
   });
 }
-enforceNumberRange("gotoRadius",5,1000,5,500);
+enforceNumberRange("gotoRadius",5,MAX_GO_TO_FT,5,MAX_GO_TO_FT);
 enforceNumberRange("gotoSlowdownDistance",10,100,5,25);
 enforceNumberRange("reverseSeconds",2,10,1,5);
 enforceNumberRange("autoSteerSeconds",2,15,1,5);

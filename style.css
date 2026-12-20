@@ -467,3 +467,12 @@ body[data-theme="classic"] .settingInfoBtn{background:#f3f5f6;color:#006fa3}
   filter:grayscale(.45);
   cursor:not-allowed;
 }
+
+/* Map-tap destination and enabled Go To state */
+.mapMock .mapBoat{left:50%;top:50%;translate:-50% -50%;pointer-events:none}
+.mapMock .wp{translate:-50% -50%}
+.mapMock [hidden]{display:none!important}
+.mapMock .selectedTarget{outline:2px solid #76ffc1;outline-offset:3px;z-index:8}
+#mapTargetPin{position:absolute;width:15px;height:15px;translate:-50% -50%;border:2px solid #76ffc1;border-radius:50%;background:#103929;box-shadow:0 0 0 4px #76ffc13c;pointer-events:none;z-index:8}
+#mapTargetPin.selectedTarget{outline:none}
+#goTo:not(:disabled){background:#75ffc0;color:#08291c;border-color:#75ffc0;box-shadow:0 0 14px #38ffa056;opacity:1}
