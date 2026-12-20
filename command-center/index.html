@@ -48,7 +48,11 @@
       .topline .metric label {letter-spacing:.055em}
     }
   </style>
-</head>
+<style id="touch-selection">
+html,body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+input:not([type="range"]),textarea,[contenteditable]:not([contenteditable="false"]){-webkit-user-select:text;user-select:text;-webkit-touch-callout:default}
+img{-webkit-user-drag:none}
+</style></head>
 <body><div class="landscape-notice"><div><b>↕</b>Turn the tablet upright<br><small>Pro-Line Command Center is built for portrait.</small></div></div><div class="shell">
   <header class="top"><div class="brand">PRO-LINE <small>COMMAND CENTER</small></div><button id="openWeather" class="mode wx-launch" type="button" aria-controls="weather">☁ WEATHER</button></header>
   <main id="helm" class="page active">
@@ -95,7 +99,7 @@
   </main>
   <div id="toast" class="toast"></div>
 </div><section id="trollDock" class="troll-dock" aria-label="Trolling control"><div id="splitHandle" class="split-handle" aria-label="Resize split screen"></div><div class="dock-head">TROLL CONTROL <span>· drag divider to resize</span><button class="dock-close" onclick="closeTrolling()">✕ CLOSE</button></div><iframe id="trollFrame" class="dock-frame" title="Troll Control"></iframe></section><script>
-const TROLLING_APP_URL='../?build=303';
+const TROLLING_APP_URL='../?build=304';
 function showPage(id){closeTrolling();document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));document.getElementById(id).classList.add('active');window.scrollTo({top:0,behavior:'smooth'})}
 function openTrolling(){document.body.classList.add('trolling-open');const frame=document.getElementById('trollFrame');if(!frame.src)frame.src=TROLLING_APP_URL}
 function closeTrolling(){document.body.classList.remove('trolling-open')}
@@ -138,5 +142,9 @@ document.querySelectorAll('.trim-hold').forEach(button=>{
 window.addEventListener('pointerup',stopTrim);
 window.updateBoatAttitude=reading=>{if(Number.isFinite(reading?.roll))roll=clamp(reading.roll,-14,14);if(Number.isFinite(reading?.pitch))pitch=clamp(reading.pitch,-12,12);if(Number.isFinite(reading?.portTab))portTab=clamp(reading.portTab,0,100);if(Number.isFinite(reading?.starTab))starTab=clamp(reading.starTab,0,100);renderAttitude()};
 renderAttitude();
-</script><script src="weather.js?v=4"></script></body></html>
+</script><script src="weather.js?v=4"></script><script>(()=>{const editable='input:not([type="range"]),textarea,select,[contenteditable]:not([contenteditable="false"])';
+document.addEventListener("selectstart",e=>{if(!e.target.closest?.(editable))e.preventDefault()});
+document.addEventListener("contextmenu",e=>{if(!e.target.closest?.(editable+",a[href]"))e.preventDefault()});
+document.addEventListener("dragstart",e=>{if(!e.target.closest?.(editable))e.preventDefault()});
+})();</script></body></html>
 
