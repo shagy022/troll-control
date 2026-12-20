@@ -476,9 +476,3 @@ body[data-theme="classic"] .settingInfoBtn{background:#f3f5f6;color:#006fa3}
 #mapTargetPin{position:absolute;width:15px;height:15px;translate:-50% -50%;border:2px solid #76ffc1;border-radius:50%;background:#103929;box-shadow:0 0 0 4px #76ffc13c;pointer-events:none;z-index:8}
 #mapTargetPin.selectedTarget{outline:none}
 #goTo:not(:disabled){background:#75ffc0;color:#08291c;border-color:#75ffc0;box-shadow:0 0 14px #38ffa056;opacity:1}
-
-/* Separate a fishing pass from travel to the same pin. */
-.mapRunButtons{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-#mapTroll:not(:disabled){border-color:var(--cyan);background:#084052;color:white}
-.mapTrollSpeed{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:9px 0;font-size:11px;font-weight:800;color:var(--muted)}
-.mapTrollSpeed input{width:4.25em;min-height:36px;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--text);text-align:center;font:inherit;font-size:16px}
