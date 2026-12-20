@@ -12,7 +12,7 @@
     humidity:"Relative humidity near the surface.",
     feels:"Apparent air temperature, factoring in wind and humidity."
   };
-  const R=6378137,width=512,height=320,scales=[1200000,600000,300000,160000,80000,40000];
+  const R=6378137,width=512,height=384,scales=[1200000,600000,300000,160000,80000,40000];
   const pane=el("wxRadar");
   let camera=null,paintedCamera=null,drag=null;
   let location=null,zoom=3,selected="temperature",forecast=null,requestId=0,radarId=0,request=null,opened=false,loading=false;
