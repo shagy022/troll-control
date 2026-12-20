@@ -39,7 +39,7 @@
     @media(orientation:landscape){.shell{display:none!important}.troll-dock{display:none!important}.landscape-notice{display:flex!important}}
   </style>
   <link rel="stylesheet" href="weather.css?v=4">
-  <link rel="stylesheet" href="prelaunch.css?v=1">
+  <link rel="stylesheet" href="prelaunch.css?v=2">
   <style>
     .topline .metric {min-width:0}
     .topline .metric strong {white-space:nowrap}
@@ -55,7 +55,7 @@ input:not([type="range"]),textarea,[contenteditable]:not([contenteditable="false
 img{-webkit-user-drag:none}
 </style></head>
 <body><div class="landscape-notice"><div><b>↕</b>Turn the tablet upright<br><small>Pro-Line Command Center is built for portrait.</small></div></div><div class="shell">
-  <header class="top"><div class="brand">PRO-LINE <small>COMMAND CENTER</small></div><div class="pre-helm-actions"><button id="helmCheckLog" class="mode pre-log-button" type="button" aria-controls="prelaunchLog" hidden>CHECK LOG</button><button id="openWeather" class="mode wx-launch" type="button" aria-controls="weather">☁ WEATHER</button></div></header>
+  <header class="top"><div class="brand">PRO-LINE <small>COMMAND CENTER</small></div><div class="pre-helm-actions"><button id="helmCheckLog" class="mode pre-log-button" type="button" aria-controls="prelaunchLog" hidden>CHECK LOG<span id="renewBadge" class="renew-badge" hidden></span></button><button id="openWeather" class="mode wx-launch" type="button" aria-controls="weather">☁ WEATHER</button></div></header>
   <main id="prelaunch" class="page active" aria-label="Prelaunch safety check">
     <section class="pre-panel">
       <header class="pre-head">
@@ -63,6 +63,7 @@ img{-webkit-user-drag:none}
         <button id="preSkip" type="button">Skip to helm</button>
       </header>
       <p class="pre-copy">For recreational powerboats 16 to under 26 ft. Check the actual equipment; nothing is marked for you.</p>
+      <button id="renewFromCheck" class="renew-open" type="button">Expiration reminders</button>
       <div class="pre-config">
         <label>Trip area
           <select id="preJurisdiction">
@@ -94,6 +95,7 @@ img{-webkit-user-drag:none}
     <section class="pre-panel">
       <header class="pre-head"><div><small>ON THIS DEVICE</small><h1>Check Log</h1></div><button id="preLogBack" type="button">Back</button></header>
       <p class="pre-copy">Dated personal records. Not an official inspection or proof of compliance.</p>
+      <button id="renewFromLog" class="renew-open" type="button">Expiration reminders</button>
       <div id="preEntries"></div>
       <button id="preStartNew" class="pre-primary" type="button">Start a new check</button>
     </section>
@@ -104,6 +106,19 @@ img{-webkit-user-drag:none}
       <div id="preRecord"></div>
       <button id="preExport" type="button">Save a copy</button>
       <p class="pre-copy">Not an official inspection or proof of compliance. Show required documents and actual equipment when asked.</p>
+    </section>
+  </main>
+  <main id="renewals" class="page" aria-label="Expiration reminders">
+    <section class="pre-panel">
+      <header class="pre-head"><div><small>GEAR &amp; DOCUMENTS</small><h1>Expiration Reminders</h1></div><button id="renewBack" type="button">Back</button></header>
+      <p class="pre-copy">Enter the date printed on the equipment or document. The app flags it two calendar months before it expires. Use Calendar for a reminder when the app is closed.</p>
+      <div id="renewItems"></div>
+      <form id="renewAdd" class="pre-config">
+        <label>Track another item<input id="renewName" maxlength="55" placeholder="e.g. Spare flare kit" required></label>
+        <button type="submit">Add item</button>
+      </form>
+      <p id="renewStatus" class="pre-copy" role="status"></p>
+      <p class="pre-copy">Calendar downloads must be added to your calendar. If you update a date, add the new reminder and remove any old calendar event you no longer want.</p>
     </section>
   </main>
   <main id="helm" class="page">
@@ -197,5 +212,5 @@ renderAttitude();
 document.addEventListener("selectstart",e=>{if(!e.target.closest?.(editable))e.preventDefault()});
 document.addEventListener("contextmenu",e=>{if(!e.target.closest?.(editable+",a[href]"))e.preventDefault()});
 document.addEventListener("dragstart",e=>{if(!e.target.closest?.(editable))e.preventDefault()});
-})();</script><script src="prelaunch.js?v=1"></script></body></html>
+})();</script><script src="prelaunch.js?v=1"></script><script src="renewals.js?v=1"></script></body></html>
 

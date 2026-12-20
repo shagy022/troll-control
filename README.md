@@ -15,3 +15,5 @@ Drag the weather radar to browse, use **−** for a wider regional view, and use
 
 ### Prelaunch checks
 The Command Center opens on a self-reported prelaunch checklist for recreational motorboats 16 to under 26 ft. Select Georgia, Florida, or both; USCG equipment checks are included. Skip does not create a record. Answer all checks to save, with issues and not-applicable answers kept distinct. From the helm, **Check Log** opens records saved in this browser. A saved record has a plain-text download for access without service. It is not an inspection certificate or substitute for legally required equipment and documents.
+
+Track printed expiration or replacement dates from **Expiration reminders**. Dates are local to this browser; the app flags upcoming expiration two calendar months beforehand. Download and add a calendar event for an off-app notification. Replacing an item updates the tracker; calendar events previously imported are not automatically changed.

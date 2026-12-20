@@ -30,3 +30,16 @@
 .pre-record-lines{list-style:none;margin:10px 0;padding:0}
 .pre-record-lines li{display:flex;justify-content:space-between;gap:10px;padding:7px 0;border-bottom:1px solid #25465d;font-size:13px}
 .pre-record-lines li strong{flex:none}.pre-issues{color:#ffb29b}
+
+#renewals.active{display:block;min-height:0;height:100%;overflow:auto;overscroll-behavior:contain;border:1px solid #25465d;border-radius:15px;background:#0a1d2b;color:#eff9ff}
+.renew-badge:not([hidden]){display:inline-block;margin-left:4px;padding:1px 5px;border-radius:9px;background:#ffd384;color:#222;font-size:9px}
+.renew-open{margin:0 0 5px}
+.renew-open.renew-warn{border-color:#f5c376;background:#49341b;color:#ffe3b3}
+.renew-row{padding:9px 0;border-bottom:1px solid #294657}
+.renew-row h2{font-size:14px;margin:0 0 4px}
+.renew-row p{font-size:11px;margin:0 0 6px;color:#b9d6e6}
+.renew-row p.renew-warn{color:#ffce89}
+.renew-row form{display:flex;align-items:end;flex-wrap:wrap;gap:5px}
+.renew-row label{display:grid;gap:3px;font-size:10px;color:#bfe1f3}
+.renew-row input{color-scheme:dark;background:#112d40;color:#edfaff;border:1px solid #335972;border-radius:7px;padding:5px;min-height:39px;font:16px system-ui;max-width:100%}
+#renewAdd{margin-top:14px}
