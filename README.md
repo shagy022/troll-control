@@ -20,3 +20,6 @@ Track printed expiration or replacement dates from **Expiration reminders**. Dat
 
 ### Maintenance
 Use **MAINT** for a customizable checklist of outboard and boat service items. Store the part number and enter the calendar and/or engine-hour intervals from the applicable manual. The tracker flags whichever limit comes first; engine hours are entered manually and are not derived from demo RPM. Logging service saves a dated history entry, including the part number in use, and advances the schedule. Calendar files are available for date-based reminders. Data is local to this browser.
+
+### Install on Android
+Open the [Command Center](https://shagy022.github.io/troll-control/command-center/) in Chrome (not the separate TROLL Control screen). Tap **Install app** on Prelaunch Check, or use Chrome’s **⋮ → Install and create shortcut → Install**. The home-screen icon opens the same hosted Command Center and uses the same Chrome-profile records; it does not enable offline operation, sync, or hardware control.

@@ -1,0 +1,12 @@
+.cc-install-line{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-block:0 9px}
+.cc-install-line .renew-open{margin-block:0}
+[data-install-command][hidden]{display:none!important}
+#ccInstallDialog{max-width:min(440px,calc(100vw - 28px));max-height:min(650px,calc(100dvh - 28px));overflow:auto;border:1px solid #397195;border-radius:15px;padding:17px;background:#0b2136;color:#ecf9ff;touch-action:pan-y}
+#ccInstallDialog::backdrop{background:#020a13d9}
+.cc-install-heading{display:flex;align-items:center;gap:11px}
+.cc-install-heading img{display:block;border-radius:11px}
+.cc-install-heading h2{font-size:1.15rem;line-height:1.2;margin:0}
+#ccInstallDialog ol{padding-inline-start:24px}
+#ccInstallDialog li+li{margin-top:7px}
+#ccInstallDialog p{color:#b9d0dd}
+#ccInstallClose{min-height:44px}

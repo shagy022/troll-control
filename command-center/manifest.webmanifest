@@ -1,0 +1,16 @@
+{
+  "id":"./",
+  "name":"Pro-Line Command Center",
+  "short_name":"Command Center",
+  "description":"Pro-Line boat dashboard, prelaunch checks, and maintenance log.",
+  "start_url":"./",
+  "scope":"./",
+  "display":"standalone",
+  "orientation":"portrait",
+  "background_color":"#061322",
+  "theme_color":"#061322",
+  "icons":[
+    {"src":"./icons/command-center-192.png","sizes":"192x192","type":"image/png","purpose":"any"},
+    {"src":"./icons/command-center-512.png","sizes":"512x512","type":"image/png","purpose":"any maskable"}
+  ]
+}
