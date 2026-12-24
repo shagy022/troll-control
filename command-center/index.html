@@ -40,7 +40,7 @@
       .bottom{padding:4px;gap:4px}.card{padding:4px}.card label{font-size:clamp(6px,.95vh,9px)}.card strong{font-size:clamp(12px,2.15vh,20px)}.card .mini{margin-top:3px}.trolling-open .shell{display:none!important}.trolling-open .troll-dock{display:block!important;width:100vw;height:100dvh;transform:translateX(0)}.trolling-open .split-handle{display:none}
       .page.active:not(#helm) .detail{padding:clamp(8px,1.3vh,14px)}.page.active:not(#helm) .detail h1{font-size:clamp(22px,3.5vh,32px)}.page.active:not(#helm) .detailgrid{grid-template-columns:1fr;grid-template-rows:minmax(0,1fr) minmax(0,.72fr);gap:8px}.page.active:not(#helm) .detailgrid>div:last-child{min-height:0;overflow:hidden}.page.active:not(#helm) .statusline{padding:clamp(4px,.95vh,10px) 0}.page.active:not(#helm) .notice{margin-top:5px}.page.active:not(#helm) .quick[style]{margin-top:8px!important}.page.active:not(#helm) .action{padding:clamp(6px,1.1vh,11px)}
     }
-    @media(orientation:landscape){.shell{display:none!important}.troll-dock{display:none!important}.landscape-notice{display:flex!important}}
+
   </style>
   <link rel="stylesheet" href="weather.css?v=4">
   <link rel="stylesheet" href="prelaunch.css?v=3">
@@ -57,8 +57,8 @@
 html,body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 input:not([type="range"]),textarea,[contenteditable]:not([contenteditable="false"]){-webkit-user-select:text;user-select:text;-webkit-touch-callout:default}
 img{-webkit-user-drag:none}
-</style></head>
-<body><div class="landscape-notice"><div><b>↕</b>Turn the tablet upright<br><small>Troll Command Center is built for portrait.</small></div></div><div class="shell">
+</style><link rel="stylesheet" href="./landscape.css?v=1"></head>
+<body><div class="landscape-notice"><div><b>↕</b>Turn the tablet upright<br><small>Rotate your device for the layout you prefer.</small></div></div><div class="shell">
   <header class="top"><div class="brand">TROLL <small>COMMAND CENTER</small></div><div class="pre-helm-actions"><button id="helmCheckLog" class="mode pre-log-button" type="button" aria-controls="prelaunchLog" hidden>CHECK LOG<span id="renewBadge" class="renew-badge" hidden></span></button><button id="openMaintenance" class="mode pre-log-button" type="button" aria-controls="maintenance">MAINT<span id="mtBadge" class="renew-badge" hidden></span></button><button id="openWeather" class="mode wx-launch" type="button" aria-controls="weather">☁ WEATHER</button></div></header>
   <main id="prelaunch" class="page active" aria-label="Prelaunch safety check">
     <section class="pre-panel">
@@ -186,17 +186,19 @@ img{-webkit-user-drag:none}
     </section>
   </main>
   <div id="toast" class="toast"></div>
-</div><section id="trollDock" class="troll-dock" aria-label="Trolling control"><div id="splitHandle" class="split-handle" aria-label="Resize split screen"></div><div class="dock-head">TROLL CONTROL <span>· drag divider to resize</span><button class="dock-close" onclick="closeTrolling()">✕ CLOSE</button></div><iframe id="trollFrame" class="dock-frame" title="Troll Control"></iframe></section><script>
-const TROLLING_APP_URL='../?build=304';
+</div><section id="trollDock" class="troll-dock" aria-label="Trolling control"><div id="splitHandle" class="split-handle" aria-label="Resize split screen"></div><div class="dock-head">TROLL CONTROL <span>· drag divider to resize</span><button class="dock-expand" id="dockExpand" type="button" onclick="toggleDockFull()" aria-label="Expand trolling control">⛶ EXPAND</button><button class="dock-close" onclick="closeTrolling()">✕ CLOSE</button></div><iframe id="trollFrame" class="dock-frame" title="Troll Control"></iframe></section><script>
+const TROLLING_APP_URL='../?build=305';
 function showPage(id){closeTrolling();document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));document.getElementById(id).classList.add('active');window.scrollTo({top:0,behavior:'smooth'})}
 function openTrolling(){document.body.classList.add('trolling-open');const frame=document.getElementById('trollFrame');if(!frame.src)frame.src=TROLLING_APP_URL}
-function closeTrolling(){document.body.classList.remove('trolling-open')}
+function closeTrolling(){document.body.classList.remove('trolling-open','dock-full');document.getElementById('dockExpand').textContent='⛶ EXPAND'}
+function toggleDockFull(){const full=document.body.classList.toggle('dock-full');document.getElementById('dockExpand').textContent=full?'◫ SPLIT':'⛶ EXPAND';document.getElementById('dockExpand').setAttribute('aria-label',full?'Restore split screen':'Expand trolling control')}
 document.getElementById('helm').addEventListener('dblclick',closeTrolling);
 document.querySelectorAll('.detail').forEach(panel=>panel.addEventListener('dblclick',()=>showPage('helm')));
 const splitHandle=document.getElementById('splitHandle');let resizing=false;
 splitHandle.addEventListener('pointerdown',event=>{resizing=true;splitHandle.setPointerCapture(event.pointerId);document.body.style.userSelect='none'});
-splitHandle.addEventListener('pointermove',event=>{if(!resizing)return;const desired=Math.max(window.innerWidth*.42,Math.min(window.innerWidth*.76,window.innerWidth-event.clientX));document.documentElement.style.setProperty('--troll-width',desired+'px')});
+splitHandle.addEventListener('pointermove',event=>{if(!resizing)return;const desired=Math.max(window.innerWidth*.42,Math.min(window.innerWidth*.76,window.innerWidth-event.clientX));document.documentElement.style.setProperty('--troll-width',(100*desired/window.innerWidth)+'vw')});
 splitHandle.addEventListener('pointerup',()=>{resizing=false;document.body.style.userSelect='' });
+splitHandle.addEventListener('pointercancel',()=>{resizing=false;document.body.style.userSelect='' });
 document.querySelectorAll('[data-toggle]').forEach(b=>b.addEventListener('click',()=>{b.classList.toggle('on');toast(`${b.dataset.toggle} ${b.classList.contains('on')?'ON':'OFF'}`)}));
 function toast(msg){const el=document.getElementById('toast');el.textContent=msg;el.classList.add('show');clearTimeout(window.t);window.t=setTimeout(()=>el.classList.remove('show'),2200)}
 let pump=true,anchor=false,aerator=0;function togglePump(){pump=!pump;document.getElementById('pumpState').textContent=pump?'RUNNING':'OFF';document.getElementById('pumpState').className='pill '+(pump?'green':'');toast(`Livewell pump ${pump?'ON':'OFF'}`)}function toggleAnchor(){anchor=!anchor;document.getElementById('anchor').classList.toggle('active',anchor);document.getElementById('anchor').innerHTML=anchor?'LOCKED<br>HOLDING':'ANCHOR<br>LOCK';toast(anchor?'Anchor lock engaged':'Anchor lock released')}function cycleAerator(){const modes=['5 MIN / 15 MIN','CONTINUOUS','10 MIN / 30 MIN'];aerator=(aerator+1)%modes.length;document.getElementById('aeratorState').textContent=modes[aerator];toast('Aerator mode changed')}

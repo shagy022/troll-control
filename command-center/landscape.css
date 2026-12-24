@@ -1,0 +1,69 @@
+/* Landscape helm layout. Portrait keeps the existing single-screen arrangement. */
+.landscape-notice{display:none!important}
+.dock-expand{display:none}
+@media(orientation:landscape){
+html,body{width:100%;height:100dvh;overflow:hidden}
+.shell{display:grid!important;width:100vw;height:100dvh;max-width:none;padding:clamp(5px,1.2dvh,12px)}
+.troll-dock{display:block!important;width:var(--troll-width);height:100dvh;min-width:0}
+.top{gap:6px;min-height:38px}.brand{font-size:clamp(16px,3.6dvh,24px)}.brand small{font-size:9px}
+.hero{grid-template-rows:clamp(52px,13dvh,88px) minmax(0,1fr) clamp(63px,17dvh,110px)}
+.bodygrid{grid-template-columns:minmax(0,1fr) clamp(160px,23vw,290px)}
+.attitude{min-height:0}.side{grid-template-rows:repeat(6,minmax(0,1fr));gap:5px}
+.control{font-size:clamp(10px,2dvh,15px)}.control .icon{font-size:clamp(14px,2.8dvh,23px)}
+.metric strong{font-size:clamp(23px,5dvh,43px)}
+.card label{font-size:clamp(9px,1.7dvh,13px)}.card strong{font-size:clamp(16px,3.1dvh,26px)}
+.boat-stage{width:min(56%,450px);height:min(88%,300px)}
+.page.active:not(#helm) .detailgrid{overflow:auto;overscroll-behavior:contain;touch-action:pan-y}
+.page.active:not(#helm) .detailgrid>div,.page.active:not(#helm) .bigpanel,.page.active:not(#helm) .stat,.page.active:not(#helm) .quick{min-width:0;overflow:visible}
+.page.active:not(#helm) .notice{display:block}
+.page.active:not(#helm) .detail .sub{display:block}
+.page.active:not(#helm) .detailgrid{align-items:start}
+.pre-panel{max-width:1050px}
+.pre-config{grid-template-columns:repeat(2,minmax(0,1fr))}
+#preRows{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 18px;align-items:start}
+.pre-group{min-width:0}
+#mtList{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+#mtList .mt-section-title{grid-column:1/-1}
+.wx-page{max-width:none;height:100%;min-height:0;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);grid-template-rows:auto auto minmax(0,1fr) auto auto auto auto;gap:6px 10px;align-items:start;padding:8px}
+.wx-head{grid-column:1/-1}.wx-location{grid-column:1/-1}
+.wx-radar-wrap{grid-column:1;grid-row:3/8;min-width:0;min-height:0;display:flex;flex-direction:column;align-items:center;align-self:stretch}
+.wx-radar{width:min(100%,calc((100dvh - 132px)*512/461));flex:0 0 auto;max-width:100%}
+.wx-grid{grid-column:2;grid-row:3;align-self:start;grid-template-columns:repeat(2,minmax(0,1fr))}
+.wx-grid strong{font-size:clamp(14px,3dvh,25px)}.wx-grid button{min-height:clamp(36px,8dvh,65px)}
+.wx-outlook{grid-column:2;grid-row:4}.wx-actions{grid-column:2;grid-row:5}
+#wxDetail{grid-column:2;grid-row:6}.wx-sources{grid-column:2;grid-row:7}
+.trolling-open .shell{width:calc(100vw - var(--troll-width));padding:5px}
+.trolling-open .top{min-height:32px}
+.trolling-open .hero{grid-template-rows:clamp(65px,16dvh,100px) minmax(0,1fr) clamp(86px,22dvh,132px)}
+.trolling-open .topline{grid-template-columns:repeat(2,minmax(0,1fr));padding:3px 4px;gap:2px}
+.trolling-open .metric strong{font-size:clamp(14px,3.8dvh,26px)}
+.trolling-open .metric label{font-size:9px;letter-spacing:0}
+.trolling-open .bodygrid{grid-template-columns:1fr;grid-template-rows:minmax(0,1fr) clamp(50px,12dvh,78px);min-height:0}
+.trolling-open .attitude{min-height:0;padding:2px 4px}.trolling-open .boat-stage{width:70%;height:80%}
+.trolling-open .side{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:repeat(2,minmax(0,1fr));gap:2px;padding:3px}
+.trolling-open .side .control{font-size:clamp(7px,1.3dvh,10px);padding:2px;gap:2px}.trolling-open .side .icon{display:none}
+.trolling-open .side .toggle{width:22px;height:13px;flex-shrink:0}.trolling-open .side .toggle:after{width:9px;height:9px}.trolling-open .side .control.on .toggle:after{transform:translateX(9px)}
+.trolling-open .bottom{grid-template-columns:repeat(3,minmax(0,1fr));padding:4px;gap:3px}
+.trolling-open .card{padding:3px}.trolling-open .card label{font-size:8px}.trolling-open .card strong{font-size:clamp(11px,2.65dvh,21px)}
+.trolling-open .pre-helm-actions{display:none}
+.trolling-open .dock-expand{display:block;margin-left:auto;border:1px solid #4d7e97;color:#eafaff;background:#173b52;border-radius:7px;padding:6px 9px;font-weight:900;cursor:pointer}
+.trolling-open .dock-close{margin-left:6px}
+.trolling-open .dock-frame{height:calc(100% - 44px)}
+.trolling-open .dock-head span{font-size:9px;letter-spacing:0}
+.trolling-open.dock-full .shell{display:none!important}
+.trolling-open.dock-full .troll-dock{width:100vw!important}
+.trolling-open.dock-full .split-handle{display:none}
+}
+@media(orientation:landscape) and (max-height:440px){
+.trolling-open .roll{top:35%;font-size:8px}.trolling-open .roll b{font-size:12px}
+.trolling-open .pitch{font-size:8px}.trolling-open .pitch b{font-size:12px}
+.trolling-open .boat-stage{height:95%}.trolling-open .level{font-size:8px}
+.trolling-open .tabbar{margin:1px auto}.trolling-open .tab{padding:2px}.trolling-open .tab-controls{margin-top:2px}
+}
+@media(orientation:landscape){
+.trolling-open .roll{top:33%;font-size:clamp(8px,1.45dvh,12px);width:23%}
+.trolling-open .roll b{font-size:clamp(11px,2.7dvh,19px)}
+.trolling-open .roll.left{left:3%}.trolling-open .roll.right{right:3%}
+.wx-radar{width:min(100%,calc((100dvh - 156px)*512/461))}
+.trolling-open.dock-full .dock-head span{display:none}
+}

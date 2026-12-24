@@ -476,3 +476,97 @@ body[data-theme="classic"] .settingInfoBtn{background:#f3f5f6;color:#006fa3}
 #mapTargetPin{position:absolute;width:15px;height:15px;translate:-50% -50%;border:2px solid #76ffc1;border-radius:50%;background:#103929;box-shadow:0 0 0 4px #76ffc13c;pointer-events:none;z-index:8}
 #mapTargetPin.selectedTarget{outline:none}
 #goTo:not(:disabled){background:#75ffc0;color:#08291c;border-color:#75ffc0;box-shadow:0 0 14px #38ffa056;opacity:1}
+
+/* Tablet layout: keep the simulator's existing controls and event handlers.
+   Landscape has a steering column and a separate modes / STOP column. */
+@media(orientation:landscape) and (min-width:420px){
+html,body{height:100dvh;overflow:hidden}
+.app{width:100%;max-width:none;height:100dvh;min-height:0;padding:4px clamp(8px,2vw,24px) 0;display:grid;grid-template-rows:clamp(36px,9dvh,62px) auto minmax(0,1fr) clamp(42px,10dvh,64px);gap:5px}
+.app>header{height:100%;min-height:0}.app>header b{font-size:clamp(16px,3.8dvh,25px)}
+.app>.telemetry{gap:6px}.telemetry div{padding:4px 3px}.telemetry strong{font-size:clamp(15px,3.7dvh,26px);margin:2px 0}
+.app>nav{position:static;transform:none;width:100%;height:100%;grid-row:4;left:auto;bottom:auto}
+.app>.screen:not(.hidden){grid-row:3;min-height:0;min-width:0;overflow:auto;overscroll-behavior:contain}
+#controlPage:not(.hidden){display:grid;grid-template-columns:minmax(0,1.18fr) minmax(0,1fr);grid-template-rows:auto auto minmax(0,1fr) auto auto;gap:5px 12px;align-items:stretch;overflow:hidden}
+#controlPage .helmWrap{grid-area:1/1/6/2;margin:0!important;padding:12px 2px;min-height:0;gap:10px}
+#controlPage .helm{width:min(36vw,48dvh,340px)!important;flex:0 0 auto;transform:none!important}
+#controlPage .speed{margin:0;transform:none!important;width:clamp(35px,6vw,62px);flex:0 0 auto}
+#controlPage .speed input{height:clamp(78px,33dvh,225px);width:32px}
+#controlPage .turn{width:clamp(28px,7.5vw,56px);height:clamp(35px,10dvh,64px);font-size:clamp(17px,4.5dvh,27px)}
+#controlPage .turn.left{left:7%}#controlPage .turn.right{right:7%}
+#controlPage .drive.forward{top:12%;font-size:clamp(21px,6dvh,36px)}#controlPage .drive.reverse{bottom:12%;font-size:clamp(20px,5dvh,30px)}
+#controlPage .boat{font-size:clamp(29px,10dvh,60px)}
+#controlPage .direction{grid-area:1/2;margin:0!important;width:100%;min-height:28px;transform:none!important;font-size:clamp(11px,2.9dvh,18px)!important}
+#controlPage .autoThrottlePanel{grid-area:2/2;margin:0;padding:5px}
+#controlPage .autoThrottlePanel button{height:clamp(28px,7dvh,42px)}
+#controlPage .modes{grid-area:3/2;grid-template-columns:repeat(2,minmax(0,1fr))!important;grid-template-rows:repeat(2,minmax(0,1fr));gap:6px!important;min-height:0}
+#controlPage .modes button{height:100%!important;min-height:32px;font-size:clamp(17px,5dvh,28px)}
+#controlPage .modes span{font-size:clamp(8px,1.8dvh,12px);margin-top:3px;white-space:normal}
+#controlPage .resumeAuto{grid-area:4/2;margin:0;height:clamp(30px,7.5dvh,48px)}
+#controlPage .stop{grid-area:5/2;margin:0!important;min-height:42px;height:clamp(42px,10dvh,64px);font-size:clamp(17px,4dvh,23px)}
+#controlPage.spotLockActive{grid-template-columns:1fr;grid-template-rows:minmax(0,1fr) auto}
+#controlPage.spotLockActive .spotLockPanel{grid-area:1/1;margin:0!important;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:auto auto auto auto minmax(0,1fr);gap:3px 12px;align-items:center;overflow:auto}
+#controlPage.spotLockActive .spotLockHead{grid-column:1/-1;margin:0}
+#controlPage.spotLockActive .spotField{grid-column:1;grid-row:2/6;width:min(35vw,34dvh,235px);margin:auto}
+#controlPage.spotLockActive .spotDistance{grid-column:2;grid-row:2}
+#controlPage.spotLockActive .spotCorrection{grid-column:2;grid-row:3;margin:0}
+#controlPage.spotLockActive .accuracyBtns{grid-column:2;grid-row:4;margin:0}
+#controlPage.spotLockActive .accuracyBtns button{min-height:30px}
+#controlPage.spotLockActive .spotNote{grid-column:2;margin:1px 0}
+#controlPage.spotLockActive .stop{grid-area:2/1}
+.app .page{padding:4px 4px 8px}
+.app .page h2{margin:6px 0;font-size:clamp(17px,3.8dvh,25px)}
+#mapPage:not(.hidden){display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,.75fr);grid-template-rows:auto auto minmax(0,1fr) auto;gap:5px 10px;align-items:start}
+#mapPage>.back{grid-column:1;grid-row:1;justify-self:start}#mapPage>h2{grid-column:2;grid-row:1;margin:5px 0}
+#mapPage>.mapTopTools{grid-column:1;grid-row:2;margin:0}#mapPage>.mapFilters{grid-column:2;grid-row:2;padding:0}
+#mapPage>.mapMock{grid-column:1;grid-row:3/5;height:100%;min-height:0;align-self:stretch;padding:10px}
+#mapPage>.waypointCard{grid-column:2;grid-row:3;align-self:stretch;min-height:0;overflow:auto;margin:0;padding:9px}
+#mapPage>.panel{grid-column:2;grid-row:4;margin:0;padding:6px}
+#mapPage .goTo{min-height:42px;margin:6px 0 0}
+#batteryPage .soc{float:left;margin:12px clamp(12px,4vw,35px);width:clamp(115px,31dvh,190px);height:clamp(115px,31dvh,190px)}
+#batteryPage .batteryGrid{margin-top:12px}.batteryGrid article,.statsGrid article{padding:clamp(8px,1.8dvh,18px)}
+.settingsList{grid-template-columns:repeat(2,minmax(0,1fr))}
+.waypointQuickAdd{grid-template-columns:repeat(4,minmax(0,1fr))}
+.waypointList{grid-template-columns:repeat(2,minmax(0,1fr))}
+.helpCard,.calibrationCard{max-height:90dvh;overflow:auto}
+}
+@media(orientation:landscape) and (max-width:600px){
+#controlPage:not(.hidden){gap:3px 5px;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr)}
+#controlPage .helm{width:min(31vw,44dvh,230px)!important}
+#controlPage .helmWrap{gap:5px;padding:7px 0}
+#controlPage .modes button{font-size:18px}
+#controlPage .modes span{font-size:8px}
+#controlPage .speed{width:31px}
+#controlPage .speed input{width:24px}
+#controlPage .steerKnob{width:20px!important;height:20px!important}
+#controlPage .steerRing{inset:-7px}
+#mapPage:not(.hidden){grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+#mapPage .mapZoomControls span{min-width:38px}
+#mapPage .mapCenterBoat{padding-inline:4px}
+#mapPage .mapZoomControls button{width:27px}
+}
+@media(max-width:419px) and (max-height:650px){
+/* Keep STOP available in a very narrow split even when the control pane scrolls. */
+.app{padding-bottom:calc(120px + env(safe-area-inset-bottom))}
+#controlPage .stop{position:fixed;bottom:calc(74px + env(safe-area-inset-bottom));left:8px;width:calc(100% - 16px);z-index:19;background:#371112;box-shadow:0 -3px 8px #0007}
+}
+@media(orientation:landscape) and (min-width:420px){
+#mapPage:has(.waypointCard:not(.hidden))>.panel{display:none}
+#mapPage:has(.waypointCard:not(.hidden))>.waypointCard{grid-row:3/5;min-height:0;padding:7px 9px}
+#mapPage .waypointCard h3{margin:0 0 6px;font-size:clamp(14px,3.5dvh,19px)}
+#mapPage .waypointCard .wpInfo{gap:3px}
+#mapPage .waypointCard .wpInfo b{margin-top:2px;font-size:10px}
+#mapPage .waypointCard .goTo{height:38px;min-height:38px;margin-top:6px}
+#mapPage .waypointCard small{font-size:9px;line-height:1.2}
+#mapPage>.back{padding:5px 13px!important;font-size:11px}
+#mapPage .mapTopTools button{height:32px}
+}
+@media(orientation:landscape) and (min-width:420px){
+#controlPage.spotLockActive .spotLockPanel{grid-template-rows:auto auto auto auto auto auto;align-content:start;align-items:start;gap:3px 10px}
+#controlPage.spotLockActive .spotField{grid-row:2/7;align-self:center}
+#controlPage.spotLockActive .spotDistance b{font-size:clamp(17px,4dvh,24px)}
+#controlPage.spotLockActive .spotCorrection>div{padding:3px 5px}
+#controlPage.spotLockActive .accuracyBtns button{min-height:32px;font-size:10px;padding:2px}
+#controlPage.spotLockActive .accuracyBtns button span{margin-top:1px}
+#controlPage.spotLockActive .spotNote{font-size:9px;line-height:1.2;margin:0;min-height:max-content;align-self:start;grid-row:5}
+#controlPage.spotLockActive .spotNote.muted{grid-row:6}
+}

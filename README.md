@@ -23,3 +23,6 @@ Use **MAINT** for a customizable checklist of outboard and boat service items. S
 
 ### Install on Android
 Open the [Command Center](https://shagy022.github.io/troll-control/command-center/) in Chrome (not the separate TROLL Control screen). Tap **Install app** on Prelaunch Check, or use Chrome’s **⋮ → Install and create shortcut → Install**. The home-screen icon opens the same hosted Command Center and uses the same Chrome-profile records; it does not enable offline operation, sync, or hardware control.
+
+### Landscape tablet (build 305)
+Both installed manifests permit any orientation. The boat helm fits a wide display with all main readouts, controls and lower cards; on landscape the trolling drawer opens beside the helm, resizes with its divider, and can expand to the whole tablet. The TROLL Control simulator uses a two-column helm/modes view and keeps STOP accessible. Map and weather use side-by-side layouts; long checklists and settings remain scrollable. Portrait support and stored data are unchanged. This is still a simulator with no onboard hardware connection.
